@@ -569,7 +569,6 @@ body{padding-bottom:118px}
   <!-- ========== JOGADORES ========== -->
   <section class="view" id="view-jogadores">
     <h2 class="sec">Jogadores<small>Cadastre o elenco, dê a nota em estrelas e marque quem veio hoje</small></h2>
-    <div id="sampleNotice"></div>
     <div class="card">
       <div class="row between">
         <h3 style="margin:0">Elenco (<span id="playersCount">0</span>)</h3>
@@ -823,24 +822,36 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e
 function loadState(){
   try{
     const raw = localStorage.getItem(KEY);
-    if(raw){ const s = JSON.parse(raw); if(s && Array.isArray(s.players)) return s; }
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.players)){
+        // Migração: remove jogadores de exemplo de versões anteriores já salvas neste aparelho
+        const before = s.players.length;
+        s.players = s.players.filter(p=>!p.sample);
+        if(s.players.length !== before){
+          const valid = new Set(s.players.map(p=>p.id));
+          s.teams = (s.teams||[]).map(t=>({...t, ids:(t.ids||[]).filter(id=>valid.has(id))})).filter(t=>t.ids.length);
+          s.reserves = (s.reserves||[]).filter(id=>valid.has(id));
+          if(s.currentMatch){
+            s.currentMatch.teamAIds = (s.currentMatch.teamAIds||[]).filter(id=>valid.has(id));
+            s.currentMatch.teamBIds = (s.currentMatch.teamBIds||[]).filter(id=>valid.has(id));
+            s.currentMatch.goals = (s.currentMatch.goals||[]).filter(g=>valid.has(g.playerId));
+          }
+          try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+        }
+        return s;
+      }
+    }
   }catch(e){}
   return seed();
 }
 function seed(){
-  const mk=(name,pos,stars,present,i)=>({id:uid()+i,name,nick:"",position:pos,stars,present,sample:true});
-  const s = {
-    players:[
-      mk("Rafael","Goleiro",1,true,1), mk("Bruno","Zagueiro",3,true,2), mk("Caio","Lateral",2,true,3),
-      mk("Diego","Atacante",1,true,4), mk("Felipe","Meio",2,true,5), mk("Gabriel","Atacante",3,true,6),
-      mk("Hugo","Goleiro",4,false,7), mk("Igor","Meio",3,true,8), mk("João Pedro","Zagueiro",2,true,9),
-      mk("Lucas","Lateral",4,false,10), mk("Matheus","Meio",2,true,11), mk("Nicolas","Atacante",3,true,12),
-      mk("Otávio","Zagueiro",5,false,13), mk("Pedro Henrique","Meio",4,false,14)
-    ],
+  // App começa vazio, pronto para cadastrar o elenco de verdade
+  return {
+    players:[],
     matches:[], teams:[], reserves:[], currentMatch:null, lastMatchId:null,
     settings:{duration:7, bestIsOne:true, sound:true, teamSize:5, numTeams:2, onlyPresent:true}
   };
-  return s;
 }
 
 /* ================= Utilidades ================= */
@@ -1043,10 +1054,7 @@ function renderPlayers(){
   else list.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
 
   $("playersCount").textContent = state.players.length;
-  const hasSample = state.players.some(p=>p.sample);
-  $("sampleNotice").innerHTML = hasSample ?
-    `<div class="notice"><span style="flex:1"><b>Jogadores de exemplo carregados</b> para você testar. Edite os nomes ou apague os exemplos.</span>
-     ${isAdmin?'<button class="btn sm warn" data-action="remove-samples">Apagar exemplos</button>':''}</div>` : "";
+  /* app começa vazio: sem jogadores de exemplo */
 
   if(!list.length){
     $("playersList").innerHTML = `<div class="empty"><b>Nenhum jogador por aqui</b>${state.players.length? "Ajuste a busca ou o filtro acima." : "Toque em \u201CNovo jogador\u201D para cadastrar o primeiro craque."}</div>`;
@@ -1424,7 +1432,7 @@ document.addEventListener("click", e=>{
   if(a==="open-login"){ openLogin(); return; }
   if(a==="logout"){ doLogout(); return; }
   // Ações de edição: só o Adm (visitante vê a tela de login)
-  const ADMIN_ONLY_ACTIONS=["delete-player","remove-samples","all-present","clear-present","remove-from-team","add-goal","undo-goal","remove-goal","discard-match"];
+  const ADMIN_ONLY_ACTIONS=["delete-player","all-present","clear-present","remove-from-team","add-goal","undo-goal","remove-goal","discard-match"];
   if(ADMIN_ONLY_ACTIONS.includes(a) && !requireAdmin()) return;
 
   if(a==="edit-player"){ const p=getPlayer(id); if(p) openPlayerModal(p); }
@@ -1441,13 +1449,6 @@ document.addEventListener("click", e=>{
       state.currentMatch.goals=state.currentMatch.goals.filter(g=>g.playerId!==id);
     }
     save(); renderAll(); toast(p.name+" apagado.");
-  }
-  else if(a==="remove-samples"){
-    if(!confirm("Apagar todos os jogadores de exemplo? Os jogadores que você cadastrou serão mantidos.")) return;
-    state.players=state.players.filter(p=>!p.sample);
-    state.teams.forEach(t=>{ t.ids=t.ids.filter(x=>{ const pp=getPlayer(x); return pp; }); });
-    state.teams=state.teams.filter(t=>t.ids.length>0);
-    save(); renderAll(); toast("Exemplos apagados. Cadastre seu elenco!");
   }
   else if(a==="all-present"){ state.players.forEach(p=>p.present=true); save(); renderAll(); toast("Todo mundo presente!"); }
   else if(a==="clear-present"){ state.players.forEach(p=>p.present=false); save(); renderAll(); toast("Presença limpa."); }
@@ -1544,7 +1545,7 @@ $("btnResetAll").addEventListener("click", ()=>{
   if(!confirm("Apagar TODOS os jogadores, jogos e gols deste aparelho?")) return;
   if(!confirm("Tem certeza? Essa ação não tem volta. Exporte um backup antes se quiser guardar.")) return;
   localStorage.removeItem(KEY);
-  state=seed(); state.players=[]; // começa do zero, com os exemplos disponíveis no botão? mantém vazio limpo
+  state=seed(); // começa do zero, vazio e pronto para uso
   save(); stopTimerInt(); timer.running=false; timer.durationSec=state.settings.duration*60; resetTimer(); renderAll();
   toast("Tudo apagado. Cadastre seus jogadores!");
 });

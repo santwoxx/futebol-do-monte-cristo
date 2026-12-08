@@ -19,7 +19,7 @@ Padrão do app, conforme combinado: **1 estrela = craque (mais forte)**, 2 = bom
 
 Tudo fica salvo no navegador do aparelho (localStorage). Na tela **Início** há **Exportar backup** (arquivo `.json`) para guardar ou transferir para outro celular, e **Importar backup** para restaurar.
 
-Na primeira abertura o app vem com jogadores de exemplo para testar — apague-os pelo botão "Apagar exemplos" na aba Jogadores.
+O app começa vazio, pronto para uso: cadastre o elenco em **Jogadores → Novo jogador** (como Adm) e marque quem veio no dia do baba.
 
 ## Acesso: visitante x Adm
 
