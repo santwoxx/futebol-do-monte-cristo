@@ -253,6 +253,237 @@ html,body{max-width:100%;overflow-x:hidden}
   #playersList .player{margin-bottom:0}
 }
 </style>
+<style id="theme-v2">
+/* ===== Tema v2: visual premium / campo de futebol ===== */
+:root{
+  --verde:#0b3d27; --verde2:#14703a; --lima:#c8f169; --lima2:#9fe870; --amarelo:#ffd60a;
+  --radius:22px;
+  --shadow:0 1px 2px rgba(7,31,22,.05),0 14px 34px -14px rgba(7,31,22,.22);
+  --shadow-lg:0 24px 48px -18px rgba(4,23,15,.45);
+}
+html{scroll-behavior:smooth}
+body{
+  background-color:#e8f1e6;
+  background-image:
+    radial-gradient(1000px 520px at 85% -10%, rgba(159,232,112,.30), transparent 60%),
+    radial-gradient(820px 420px at -12% 18%, rgba(11,61,39,.10), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(11,61,39,.035) 0 72px, rgba(255,255,255,.38) 72px 144px);
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--lima);color:var(--verde-dark)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#b9cdb9;border-radius:99px;border:2px solid #e8f1e6}
+::-webkit-scrollbar-thumb:hover{background:var(--verde2)}
+:focus-visible{outline:3px solid rgba(159,232,112,.85);outline-offset:2px;border-radius:8px}
+
+main{max-width:1080px;padding:22px 16px 34px}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:scale(.94) translateY(10px)}60%{transform:scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes popNum{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes growBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulseClock{50%{transform:scale(1.05);text-shadow:0 0 36px rgba(230,57,70,.7)}}
+@keyframes navPop{0%{transform:scale(.6) rotate(-10deg)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes barber{to{background-position:40px 0}}
+@keyframes scoreGlow{50%{box-shadow:0 0 0 6px rgba(200,241,105,.45)}}
+
+/* cabeçalho */
+header{
+  background:
+    radial-gradient(720px 280px at 88% -40%, rgba(200,241,105,.30), transparent 60%),
+    radial-gradient(520px 240px at -10% 130%, rgba(255,214,10,.15), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 14px, transparent 14px 28px),
+    linear-gradient(135deg,#04170f,#0b3d27 55%,#14703a);
+  box-shadow:0 14px 34px -14px rgba(4,23,15,.6);
+  padding:24px 18px 20px;
+}
+header::after{border-color:rgba(255,255,255,.10);box-shadow:0 0 0 36px rgba(255,255,255,.035),0 0 0 74px rgba(255,255,255,.025)}
+header h1{letter-spacing:.8px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+header h1 span{background:linear-gradient(92deg,var(--lima),var(--amarelo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.crest{
+  background:linear-gradient(145deg,#e6ffa3,#93e464);
+  box-shadow:0 12px 26px -8px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.65);
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.4);
+}
+.crest:hover{transform:rotate(-7deg) scale(1.06)}
+.hd-badge{background:rgba(255,255,255,.13);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+@media(min-width:900px){header{position:sticky;top:0;z-index:40}}
+
+/* títulos e blocos */
+h2.sec{position:relative;padding-left:15px;font-size:22px;letter-spacing:.2px}
+h2.sec::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:6px;border-radius:99px;background:linear-gradient(180deg,var(--lima2),var(--verde2))}
+.card{
+  background:linear-gradient(180deg,#ffffff,#fbfdf8);
+  border:1px solid rgba(11,61,39,.09);
+  border-radius:24px;
+  box-shadow:var(--shadow);
+  padding:18px;
+}
+.view.active > .card,.view.active > .stats{animation:riseIn .45s cubic-bezier(.2,.8,.3,1) both}
+.stat{
+  position:relative;overflow:hidden;border-radius:20px;
+  box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease;
+}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--verde2),var(--lima2),var(--amarelo))}
+.stat:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.stat b{background:linear-gradient(135deg,var(--verde),var(--verde2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{letter-spacing:.8px}
+
+/* botões */
+.btn{
+  background:linear-gradient(135deg,var(--verde2),var(--verde));
+  box-shadow:0 10px 20px -10px rgba(11,61,39,.6),inset 0 1px 0 rgba(255,255,255,.28);
+  position:relative;overflow:hidden;border-radius:15px;
+  transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;
+}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.38) 50%,transparent 58%);transform:translateX(-130%);transition:transform .55s ease;pointer-events:none}
+.btn:hover::after{transform:translateX(130%)}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.lima{background:linear-gradient(135deg,#e2ff9e,#9fe870);color:var(--verde-dark);box-shadow:0 10px 22px -10px rgba(120,180,60,.75),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn.ghost{background:linear-gradient(180deg,#ffffff,#eef4ec);color:var(--verde);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.warn{background:linear-gradient(135deg,#ffe45e,var(--amarelo));box-shadow:0 10px 20px -10px rgba(200,160,0,.7)}
+.btn.danger{background:linear-gradient(135deg,#f05663,#d92b3a)}
+.icon-btn{transition:transform .12s,background .15s}
+.icon-btn:hover{transform:translateY(-1px) scale(1.05)}
+.icon-btn:active{transform:scale(.93)}
+
+/* campos */
+.input,select.input{border-radius:14px;transition:border-color .15s,box-shadow .15s}
+.input:focus{box-shadow:0 0 0 4px rgba(20,112,58,.16)}
+.chip.star{background:linear-gradient(135deg,#fff6c4,#ffd94d);border-color:#eecf5f;color:#6d5200;box-shadow:0 3px 8px -3px rgba(200,165,0,.55)}
+.chip.pos{background:linear-gradient(135deg,#eef5ff,#dbeafe)}
+.switch .track{transition:.25s}
+.switch input:checked + .track{background:linear-gradient(135deg,var(--verde2),#2e9e5b);box-shadow:0 4px 10px -4px rgba(20,112,58,.7)}
+.switch .track::after{transition:.25s cubic-bezier(.2,.9,.3,1.3)}
+
+/* jogadores */
+.player{border-radius:20px;transition:transform .18s ease,box-shadow .18s ease;animation:riseIn .35s both}
+.player:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.avatar{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 6px 14px -6px rgba(0,0,0,.4)}
+.avatar.skill5{background:linear-gradient(135deg,#ffd94d,#e08a00)}
+.avatar.skill4{background:linear-gradient(135deg,#37b76a,#14703a)}
+.avatar.skill3{background:linear-gradient(135deg,#6aa7d4,#2b5d8a)}
+.avatar.skill2{background:linear-gradient(135deg,#f08a4b,#b84a12)}
+.avatar.skill1{background:linear-gradient(135deg,#9db3a1,#5c6d60)}
+.star-opt{transition:transform .12s,border-color .15s,background .15s}
+.star-opt:hover{transform:translateY(-2px)}
+.star-opt.sel{background:linear-gradient(135deg,#fff6c4,#ffe066);border-color:#e5c33c;box-shadow:0 8px 16px -8px rgba(200,165,0,.7)}
+.bar{height:15px}
+.bar > div{background:linear-gradient(90deg,var(--verde2),var(--lima2));animation:growBar .7s cubic-bezier(.2,.8,.3,1) both;transform-origin:left}
+
+/* times */
+.team-card{transition:transform .18s ease,box-shadow .18s ease;animation:popIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.teams-grid .team-card:nth-child(2){animation-delay:.07s}
+.teams-grid .team-card:nth-child(3){animation-delay:.14s}
+.teams-grid .team-card:nth-child(4){animation-delay:.21s}
+.team-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.team-head{position:relative;overflow:hidden}
+.team-head::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 12px,transparent 12px 24px);pointer-events:none}
+.team-head .str{position:relative;z-index:1}
+.team-player{transition:background .15s}
+.team-player:hover{background:#f5faf2}
+.rm{transition:transform .12s}
+.rm:hover{transform:scale(1.12)}
+.empty{border-radius:24px;background:linear-gradient(180deg,#ffffff,#f7faf5)}
+
+/* cronômetro */
+.timer-card{
+  background:radial-gradient(640px 320px at 50% -10%, rgba(200,241,105,.20), transparent 62%),linear-gradient(165deg,#04170f,#0b3d27 58%,#14703a);
+  box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+}
+.timer-card::before{
+  content:"";position:absolute;left:50%;top:52%;width:300px;height:300px;
+  transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.13);border-radius:50%;pointer-events:none;
+}
+.timer-card > *{position:relative;z-index:1}
+.clock{text-shadow:0 0 28px rgba(200,241,105,.35);letter-spacing:3px}
+.clock.low{color:#ffb3ab;animation:pulseClock 1s ease-in-out infinite}
+.preset{transition:transform .12s,background .15s}
+.preset:hover{transform:translateY(-2px)}
+.preset.sel{background:linear-gradient(135deg,#e2ff9e,#9fe870);box-shadow:0 8px 18px -8px rgba(159,232,112,.8)}
+.progress{box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
+.progress > div{background:repeating-linear-gradient(45deg,var(--lima) 0 14px,#a9e65f 14px 28px);animation:barber .9s linear infinite}
+
+/* partida */
+.scoreboard .score{color:var(--verde-dark)}
+.score-num{display:inline-block;animation:popNum .35s cubic-bezier(.2,.9,.3,1.5) both}
+.vs{
+  display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(135deg,var(--lima),var(--lima2));color:var(--verde-dark);
+  box-shadow:0 8px 18px -8px rgba(120,180,60,.8);vertical-align:middle;
+}
+.scorer-btn{transition:transform .13s ease,border-color .15s,background .15s;border-radius:15px}
+.scorer-btn:hover{transform:translateX(4px);border-color:var(--verde2)}
+.scorer-btn:active{transform:scale(.98);background:#e9f6df}
+.goal-count{animation:popNum .35s cubic-bezier(.2,.9,.3,1.6) both;box-shadow:0 4px 10px -4px rgba(120,180,60,.8)}
+.match-item{animation:riseIn .35s both;transition:transform .15s}
+.match-item:hover{transform:translateY(-2px)}
+.goal-log li{animation:riseIn .3s both}
+
+/* artilharia */
+.podium{align-items:end}
+.pod{animation:riseIn .45s both;transition:transform .18s}
+.pod:hover{transform:translateY(-4px)}
+.pod.p2{animation-delay:.08s;opacity:.92}
+.pod.p1{animation-delay:0;padding-top:26px;background:linear-gradient(180deg,#fff7d6,#ffffff);box-shadow:var(--shadow-lg);transform:scale(1.03);transform-origin:bottom}
+.pod.p1:hover{transform:scale(1.03) translateY(-4px)}
+.pod.p3{animation-delay:.16s;opacity:.88}
+.pod .g{animation:popNum .5s cubic-bezier(.2,.9,.3,1.4) both}
+.rank-row{transition:transform .15s,box-shadow .15s;animation:riseIn .35s both}
+.rank-row:hover{transform:translateX(4px);box-shadow:var(--shadow)}
+#artArea .rank-row:nth-child(2){border-left:6px solid #f5c518}
+#artArea .rank-row:nth-child(3){border-left:6px solid #b8c4bb}
+#artArea .rank-row:nth-child(4){border-left:6px solid #cd8a52}
+.seg{background:#e2eddc;box-shadow:inset 0 2px 5px rgba(7,31,22,.10)}
+.seg button{transition:background .15s,transform .12s}
+.seg button:active{transform:scale(.96)}
+
+/* modal e toast */
+.overlay{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.overlay.open .modal{animation:modalIn .3s cubic-bezier(.2,.9,.3,1.25) both}
+.modal{border-radius:26px;box-shadow:var(--shadow-lg)}
+#toast{box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.18)}
+
+/* navegação dock flutuante */
+nav{
+  left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+  border-radius:24px;border:1px solid rgba(11,61,39,.12);
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 18px 40px -14px rgba(4,23,15,.45);
+  padding:6px;
+}
+nav button{border-radius:17px;transition:background .2s,color .2s,transform .12s;padding:8px 2px 7px}
+nav button:active{transform:scale(.94)}
+nav button.sel{background:linear-gradient(135deg,#e2ff9e,#9fe870);color:var(--verde-dark);box-shadow:0 8px 18px -8px rgba(120,180,60,.75)}
+nav button.sel svg{color:var(--verde);animation:navPop .35s cubic-bezier(.2,.9,.3,1.5) both}
+@media(min-width:900px){
+  nav{left:50%;right:auto;transform:translateX(-50%);width:580px;max-width:94vw}
+}
+body{padding-bottom:118px}
+
+/* avisos */
+.notice{border-radius:16px;box-shadow:var(--shadow)}
+.guest-banner{background:linear-gradient(120deg,#fffbe8,#ffffff)}
+
+/* responsividade fina */
+@media(max-width:640px){
+  .card{padding:15px;border-radius:20px}
+  h2.sec{font-size:20px}
+  .team-head input{font-size:16px}
+  .podium{gap:6px}
+  .vs{width:38px;height:38px}
+}
+@media(min-width:1100px){
+  main{padding-left:24px;padding-right:24px}
+  .card{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 
@@ -692,6 +923,7 @@ function beep(){
 function renderClock(){
   $("clock").textContent = fmtClock(timer.remainingSec);
   $("clock").classList.toggle("small", timer.finished);
+  $("clock").classList.toggle("low", !timer.finished && timer.remainingSec<=60 && timer.remainingSec>0);
   const pct = timer.durationSec>0 ? (timer.remainingSec/timer.durationSec*100) : 0;
   $("timerBar").style.width = pct+"%";
   $("btnTimerToggle").textContent = timer.running ? "Pausar" : (timer.finished ? "Continuar jogando" : (timer.remainingSec<timer.durationSec ? "Continuar" : "Iniciar"));
@@ -987,7 +1219,7 @@ function renderMatch(){
     <div class="card">
       <div class="scoreboard">
         <div>${state.teams.length>=2 && isAdmin?`<select id="selTeamA" aria-label="Time A">${teamOpts}</select>`:`<b>${esc(m.teamAName)}</b>`}</div>
-        <div class="score">${sc.a} <span class="vs">×</span> ${sc.b}</div>
+        <div class="score"><span class="score-num">${sc.a}</span> <span class="vs">×</span> <span class="score-num">${sc.b}</span></div>
         <div>${state.teams.length>=2 && isAdmin?`<select id="selTeamB" aria-label="Time B">${teamOpts}</select>`:`<b>${esc(m.teamBName)}</b>`}</div>
       </div>
       <p class="muted" style="text-align:center">Duração do jogo: ${m.durationMin} min · gols marcados: ${m.goals.length}</p>
