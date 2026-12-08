@@ -209,6 +209,9 @@ nav .nb{background:var(--red);color:#fff;border-radius:999px;font-size:10px;padd
 
 /* ===== Acesso: visitante (sem login) x Adm ===== */
 body.locked .admin-only{display:none!important}
+/* visitante não vê notas em estrelas de ninguém (nem selo, nem cor do avatar) */
+body.locked .chip.star{display:none!important}
+body.locked .avatar{background:linear-gradient(135deg,#37b76a,#14703a)!important}
 body:not(.locked) .public-only{display:none!important}
 #authArea{margin-left:10px;position:relative;z-index:1}
 .auth-btn{background:var(--lima);color:var(--verde-dark);border:none;border-radius:999px;padding:10px 15px;font-weight:800;font-size:13px;display:inline-flex;gap:7px;align-items:center;min-height:42px}
@@ -537,7 +540,7 @@ body{padding-bottom:118px}
       <div id="homeMatches"></div>
     </div>
 
-    <div class="card">
+    <div class="card admin-only">
       <h3>Como funcionam as estrelas</h3>
       <p class="muted">Cada jogador recebe de 1 a 5 estrelas conforme o nível. O sorteio usa essa nota para deixar os times equilibrados: os mais fortes são distribuídos um em cada time.</p>
       <div class="legend-stars" id="starLegend"></div>
@@ -579,12 +582,12 @@ body{padding-bottom:118px}
         <button class="btn sm ghost" data-action="all-present">Marcar todos presentes</button>
         <button class="btn sm ghost" data-action="clear-present">Limpar presença</button>
       </div>
-      <div class="legend-stars" id="starLegend2"></div>
+      <div class="legend-stars admin-only" id="starLegend2"></div>
     </div>
 
     <div class="toolbar">
       <input class="input" id="playerSearch" type="search" placeholder="Buscar jogador...">
-      <select class="input" id="playerFilter">
+      <select class="input admin-only" id="playerFilter">
         <option value="all">Todos</option>
         <option value="present">Somente presentes</option>
         <option value="1">1 estrela</option><option value="2">2 estrelas</option>
@@ -598,7 +601,7 @@ body{padding-bottom:118px}
     </div>
     <div id="playersList"></div>
 
-    <div class="card">
+    <div class="card admin-only">
       <h3>Distribuição por estrelas</h3>
       <div class="dist" id="starDist"></div>
     </div>
@@ -779,6 +782,14 @@ function renderAuthArea(){
 function applyAuthUI(){
   document.body.classList.toggle("locked", !isAdmin);
   renderAuthArea();
+  // visitante também não vê/escolhe a ordenação "melhores primeiro" (usa ordem alfabética)
+  const skillOpt = document.querySelector('#playerSort option[value="skill"]');
+  if(skillOpt) skillOpt.hidden = !isAdmin;
+  if(!isAdmin && ui.sort==="skill"){
+    ui.sort = "name";
+    const ps = document.getElementById("playerSort");
+    if(ps) ps.value = "name";
+  }
 }
 function openLogin(){
   $("loginError").classList.remove("show");
@@ -1129,7 +1140,7 @@ function renderTeams(){
       return `<div class="team-card">
         <div class="team-head" style="background:${t.bg};color:${t.fg}">
           <input class="team-name-input" data-idx="${ti}" value="${esc(t.name)}" maxlength="18" aria-label="Nome do time" ${isAdmin?"":"readonly"}>
-          <span class="str">Força média ${teamStrength(t.ids)}</span>
+          <span class="str admin-only">Força média ${teamStrength(t.ids)}</span>
         </div>
         ${rows || `<p class="muted" style="padding:12px 14px">Time vazio.</p>`}
       </div>`;
@@ -1342,7 +1353,7 @@ function renderHome(){
     const p=getPlayer(e.id);
     return `<div class="rank-row"><span class="rank-pos">${i+1}º</span>
       <span class="avatar skill${p?skillOf(p.stars):3}" style="width:42px;height:42px;font-size:14px">${esc(initials(e.name))}</span>
-      <span style="flex:1;min-width:0"><b>${esc(e.name)}</b><br><span class="muted" style="font-size:12px">${p?esc(starLabel(p.stars))+" ★ "+p.stars:""} · ${e.matches} jogos</span></span>
+      <span style="flex:1;min-width:0"><b>${esc(e.name)}</b><br><span class="muted" style="font-size:12px">${p&&isAdmin?esc(starLabel(p.stars))+" ★ "+p.stars+" · ":""}${e.matches} jogos</span></span>
       <span class="gcount"><b>${e.goals}</b><small>gols</small></span></div>`;
   }).join("") : `<p class="muted">Nenhum gol hoje ainda. Marque os gols na aba Jogo e a artilharia aparece aqui.</p>`;
 
@@ -1372,7 +1383,7 @@ function renderArt(){
     let podHtml=`<div class="podium">`;
     podOrder.forEach(pi=>{
       const e=art[pi];
-      podHtml += e ? `<div class="pod p${pi+1}"><div class="place">${podNames[pi]}</div><div class="g">${e.goals}</div><div class="nm">${esc(e.name)}</div><div class="muted" style="font-size:11px">${e.stars?("★ "+e.stars+" · "+esc(starLabel(e.stars))):""}</div></div>`
+      podHtml += e ? `<div class="pod p${pi+1}"><div class="place">${podNames[pi]}</div><div class="g">${e.goals}</div><div class="nm">${esc(e.name)}</div><div class="muted" style="font-size:11px">${isAdmin&&e.stars?("★ "+e.stars+" · "+esc(starLabel(e.stars))):""}</div></div>`
         : `<div class="pod p${pi+1}"><div class="place">${podNames[pi]}</div><div class="g" style="color:#c3cfc2">–</div><div class="nm muted">—</div></div>`;
     });
     podHtml+=`</div>`;
@@ -1381,7 +1392,7 @@ function renderArt(){
       return `<div class="rank-row"><span class="rank-pos">${i+1}º</span>
         <span class="avatar skill${p?skillOf(p.stars):3}" style="width:44px;height:44px;font-size:14px">${esc(initials(e.name))}</span>
         <span style="flex:1;min-width:0"><b>${esc(e.name)}</b>${e.nick?` <span class="muted">(${esc(e.nick)})</span>`:""}<br>
-        <span class="muted" style="font-size:12px">${p?esc(p.position||"")+" · ★ "+p.stars+" "+esc(starLabel(p.stars)):"ex-jogador"} · ${e.matches} jogos · ${e.wins} vitórias</span></span>
+        <span class="muted" style="font-size:12px">${p?esc(p.position||"")+(isAdmin?" · ★ "+p.stars+" "+esc(starLabel(p.stars)):""):"ex-jogador"} · ${e.matches} jogos · ${e.wins} vitórias</span></span>
         <span class="gcount"><b>${e.goals}</b><small>gols</small></span></div>`;
     }).join("");
     $("artArea").innerHTML=podHtml+rows;
