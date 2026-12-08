@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0b3d27"/>
+  <circle cx="256" cy="256" r="168" fill="#ffffff" stroke="#c8f169" stroke-width="20"/>
+  <polygon points="256,176 322,224 296,304 216,304 190,224" fill="#0b3d27"/>
+  <path d="M256 88v88M138 138l52 86M374 138l-52 86M110 320l106-16M402 320l-106-16M216 424v-120M296 424V304" stroke="#0b3d27" stroke-width="16" fill="none"/>
+  <text x="256" y="468" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="bold" fill="#c8f169">MONTE CRISTO</text>
+</svg>

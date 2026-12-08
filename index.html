@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d27">
+<meta name="description" content="Futebol do Monte Cristo — sorteio de times equilibrado, cadastro de jogadores, ranking por estrelas, cronômetro e artilharia do baba.">
+<title>Futebol do Monte Cristo</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --verde:#0b3d27; --verde2:#115e3a; --verde-dark:#071f16; --lima:#c8f169; --lima2:#9fe870;
+  --amarelo:#ffd60a; --bg:#eef3ec; --card:#ffffff; --ink:#132018; --muted:#6b7a6e; --line:#dde6dc;
+  --red:#e63946; --blue:#2563eb; --shadow:0 10px 30px rgba(7,31,22,.12); --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:96px}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+img,svg{display:block}
+
+/* ===== Header ===== */
+header{background:linear-gradient(135deg,var(--verde-dark),var(--verde) 55%,var(--verde2));color:#fff;padding:22px 18px 18px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border:2px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.04),0 0 0 70px rgba(255,255,255,.03)}
+.hd-in{max-width:980px;margin:0 auto;display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.crest{flex:0 0 auto;width:62px;height:62px;border-radius:18px;background:var(--lima);display:grid;place-items:center;box-shadow:var(--shadow)}
+header h1{font-size:clamp(20px,4.5vw,30px);letter-spacing:.5px;line-height:1.05;text-transform:uppercase}
+header h1 span{color:var(--lima)}
+header p{font-size:13px;color:#cfe8d4;margin-top:4px}
+.hd-badge{margin-left:auto;text-align:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:8px 12px;border-radius:14px}
+.hd-badge b{font-size:22px;display:block;line-height:1}
+.hd-badge small{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#cfe8d4}
+
+main{max-width:980px;margin:0 auto;padding:18px 14px 30px}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+h2.sec{font-size:20px;margin:4px 2px 12px}
+h2.sec small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card h3{font-size:16px;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.grow{flex:1}
+
+.btn{border:none;border-radius:14px;padding:12px 18px;font-weight:700;font-size:15px;background:var(--verde);color:#fff;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.12)} .btn:active{transform:scale(.97)}
+.btn.lima{background:var(--lima);color:var(--verde-dark)}
+.btn.ghost{background:#eef3ec;color:var(--verde);border:1px solid var(--line)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.warn{background:var(--amarelo);color:#4a3a00}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:11px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.chip{display:inline-flex;align-items:center;gap:4px;background:#eef3ec;border:1px solid var(--line);color:var(--verde);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.chip.star{background:#fff7d6;border-color:#f0dd8a;color:#7a6100}
+.chip.pos{background:#eaf2ff;border-color:#c9dbff;color:#1d4fa3}
+
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.input,select.input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+.input:focus{outline:none;border-color:var(--verde2)}
+
+/* stats home */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.stat b{font-size:30px;color:var(--verde);display:block;line-height:1}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+
+.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.hero-actions{grid-template-columns:1fr}}
+
+/* players */
+.toolbar{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+@media(min-width:700px){.toolbar{grid-template-columns:2fr 1fr 1fr}}
+.player{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:9px;box-shadow:0 4px 14px rgba(7,31,22,.06)}
+.avatar{flex:0 0 auto;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px;background:#607d6b}
+.avatar.skill5{background:linear-gradient(135deg,#f5c518,#e08a00);color:#3d2c00}
+.avatar.skill4{background:linear-gradient(135deg,#2e9e5b,#14703a)}
+.avatar.skill3{background:linear-gradient(135deg,#5b8db8,#2b5d8a)}
+.avatar.skill2{background:linear-gradient(135deg,#e07840,#b84a12)}
+.avatar.skill1{background:linear-gradient(135deg,#8a9a8d,#5c6d60)}
+.player .info{flex:1;min-width:0}
+.player .name{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .sub{font-size:12.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:11px;width:40px;height:40px;display:grid;place-items:center;color:var(--verde);flex:0 0 auto}
+.icon-btn.red{color:var(--red)}
+.icon-btn:hover{background:#f2f6f0}
+
+/* switch */
+.switch{position:relative;width:52px;height:30px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.switch .track{position:absolute;inset:0;background:#cfd8cf;border-radius:999px;transition:.2s;cursor:pointer}
+.switch .track::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch input:checked + .track{background:var(--verde2)}
+.switch input:checked + .track::after{transform:translateX(22px)}
+.present-wrap{text-align:center}
+.present-wrap small{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:2px;letter-spacing:.4px}
+
+/* star picker */
+.star-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.star-opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 2px;text-align:center;font-weight:800;font-size:14px}
+.star-opt small{display:block;font-size:10px;font-weight:600;color:var(--muted)}
+.star-opt.sel{border-color:var(--amarelo);background:#fff7d6}
+
+/* teams */
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.teams-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.teams-grid{grid-template-columns:1fr 1fr}}
+.team-card{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+.team-head{padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:800}
+.team-head input{background:transparent;border:none;font-weight:800;font-size:17px;color:inherit;width:120px}
+.team-head input:focus{outline:1px dashed rgba(127,127,127,.5)}
+.team-head .str{margin-left:auto;font-size:12px;background:rgba(0,0,0,.14);padding:4px 9px;border-radius:999px}
+.team-player{display:flex;align-items:center;gap:9px;padding:10px 14px;border-top:1px solid var(--line)}
+.team-player .nm{flex:1;font-weight:700;font-size:15px}
+.team-player .rm{border:none;background:#fdecec;color:var(--red);width:32px;height:32px;border-radius:9px;font-weight:900}
+.reserve-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.reserve-row select{padding:7px;border-radius:9px;border:1.5px solid var(--line);font-size:13px}
+.empty{border:2px dashed var(--line);border-radius:var(--radius);padding:28px 18px;text-align:center;color:var(--muted);background:#fff}
+.empty b{color:var(--verde);display:block;font-size:16px;margin-bottom:4px}
+
+/* timer */
+.timer-card{text-align:center;background:linear-gradient(160deg,var(--verde-dark),var(--verde));color:#fff;border:none}
+.timer-card.flash{animation:flash .5s ease 3}
+@keyframes flash{50%{background:var(--amarelo);color:#4a3a00}}
+.clock{font-size:clamp(56px,15vw,92px);font-weight:900;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1}
+.clock.small{color:#f1948a}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.preset{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font-weight:800}
+.preset.sel{background:var(--lima);color:var(--verde-dark);border-color:var(--lima)}
+.progress{height:12px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin:6px 0 16px}
+.progress > div{height:100%;background:var(--lima);width:100%;border-radius:999px;transition:width .2s linear}
+.timer-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.timer-ended{display:none;background:var(--red);color:#fff;font-weight:800;border-radius:12px;padding:10px;margin-bottom:12px}
+.timer-ended.show{display:block}
+
+/* match */
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin-bottom:6px}
+.scoreboard select{width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;text-align:center;background:#fff}
+.score{font-size:46px;font-weight:900;color:var(--verde);font-variant-numeric:tabular-nums}
+.vs{font-weight:900;color:var(--muted)}
+.match-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.match-grid{grid-template-columns:1fr 1fr}}
+.scorer-btn{width:100%;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:11px 12px;text-align:left;font-weight:700;font-size:15px}
+.scorer-btn:hover{border-color:var(--verde2);background:#f4faf2}
+.goal-count{background:var(--lima);color:var(--verde-dark);font-weight:900;border-radius:999px;min-width:27px;height:27px;display:grid;place-items:center;font-size:14px}
+.scorer-btn .plus{margin-left:auto;color:var(--verde2);font-weight:900;font-size:19px}
+.goal-log{list-style:none}
+.goal-log li{display:flex;align-items:center;gap:9px;padding:8px 2px;border-top:1px solid var(--line);font-size:14px}
+.goal-log .min{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700}
+.goal-log .del{margin-left:auto;border:none;background:#fdecec;color:var(--red);border-radius:8px;width:30px;height:30px;font-weight:900}
+.match-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;background:#fff}
+.match-item .sc{font-weight:900;font-size:17px;color:var(--verde)}
+.match-item .gs{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* artilharia */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:9px;align-items:end;margin-bottom:14px}
+.pod{background:#fff;border:1px solid var(--line);border-radius:16px 16px 0 0;text-align:center;padding:14px 8px 10px;box-shadow:var(--shadow)}
+.pod .place{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}
+.pod .g{font-size:34px;font-weight:900;color:var(--verde);line-height:1.1}
+.pod .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod.p1{border-top:6px solid #f5c518}.pod.p2{border-top:6px solid #b8c4bb}.pod.p3{border-top:6px solid #cd8a52}
+.rank-row{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px 13px;margin-bottom:8px}
+.rank-pos{font-weight:900;font-size:18px;color:var(--muted);width:32px;text-align:center}
+.rank-row .gcount{margin-left:auto;text-align:center}
+.rank-row .gcount b{font-size:24px;color:var(--verde);display:block;line-height:1}
+.rank-row .gcount small{font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.seg{display:inline-flex;background:#e3ebdf;border-radius:12px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;padding:8px 16px;border-radius:9px;font-weight:800;color:var(--verde)}
+.seg button.sel{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+
+/* legend distribution */
+.dist{display:grid;gap:7px}
+.dist-row{display:grid;grid-template-columns:74px 1fr 34px;gap:9px;align-items:center;font-size:13px;font-weight:700}
+.bar{height:14px;background:#e8efe7;border-radius:999px;overflow:hidden}
+.bar > div{height:100%;background:var(--verde2);border-radius:999px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(4,20,12,.6);display:none;place-items:center;z-index:60;padding:16px}
+.overlay.open{display:grid}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:460px;padding:20px;box-shadow:var(--shadow);max-height:92vh;overflow:auto}
+.modal h3{margin-bottom:14px;font-size:19px}
+.form-grid{display:grid;gap:13px}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:440px){.form-2{grid-template-columns:1fr}}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);background:var(--verde-dark);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--red)}
+
+/* bottom nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:50;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(7,31,22,.08)}
+nav button{border:none;background:none;padding:9px 2px 8px;font-size:10.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.sel{color:var(--verde)}
+nav button.sel svg{color:var(--verde2)}
+nav .nb{background:var(--red);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;margin-left:3px}
+
+.notice{background:#fff7d6;border:1px solid #f0dd8a;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.legend-stars{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media(min-width:900px){nav{max-width:560px;left:50%;right:auto;transform:translateX(-50%);border-radius:20px 20px 0 0;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* ===== Acesso: visitante (sem login) x Adm ===== */
+body.locked .admin-only{display:none!important}
+body:not(.locked) .public-only{display:none!important}
+#authArea{margin-left:10px;position:relative;z-index:1}
+.auth-btn{background:var(--lima);color:var(--verde-dark);border:none;border-radius:999px;padding:10px 15px;font-weight:800;font-size:13px;display:inline-flex;gap:7px;align-items:center;min-height:42px}
+.auth-chip{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 8px 6px 13px;font-size:13px;font-weight:800}
+.auth-chip button{background:var(--lima);color:var(--verde-dark);border:none;border-radius:999px;padding:6px 11px;font-weight:800;font-size:12px}
+.guest-banner{display:flex;gap:12px;align-items:center;border-left:6px solid var(--amarelo)}
+.login-error{display:none;background:#fdecec;border:1px solid #f5c2c2;color:#8f1d27;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700}
+.login-error.show{display:block}
+.scorer-static{cursor:default}
+.scorer-static:hover{background:#fff;border-color:var(--line)}
+
+/* ===== Responsividade extra ===== */
+html,body{max-width:100%;overflow-x:hidden}
+*{-webkit-tap-highlight-color:transparent}
+.hd-in{flex-wrap:wrap}
+.team-head input{min-width:0}
+@media(max-width:700px){
+  .input,select.input{font-size:16px}
+  .btn:not(.sm){min-height:46px}
+  .icon-btn{width:44px;height:44px}
+}
+@media(max-width:420px){
+  header{padding:16px 12px 14px}
+  .crest{width:50px;height:50px;border-radius:14px}
+  header h1{font-size:18px}
+  header p{font-size:11.5px}
+  .hd-badge{padding:6px 10px}
+  .hd-badge b{font-size:18px}
+  .auth-btn{padding:9px 12px;font-size:12px}
+  .clock{font-size:56px}
+  .score{font-size:34px}
+  .pod .g{font-size:26px}
+  .pod .nm{font-size:12px}
+  .stat b{font-size:24px}
+  nav button{font-size:9.5px}
+  nav button svg{width:20px;height:20px}
+  .modal{padding:16px}
+  .preset{padding:9px 13px}
+}
+@media(min-width:900px){
+  #playersList{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #playersList .player{margin-bottom:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-in">
+    <div class="crest" aria-hidden="true">
+      <svg width="38" height="38" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="#fff" stroke="#0b3d27" stroke-width="3"/><path d="M24 15l7 5-3 8h-8l-3-8z" fill="#0b3d27"/><path d="M24 5v10M13 10l4 10M35 10l-4 10M10 32l10-4M38 32L28 28M20 41l0-13M28 41l0-13" stroke="#0b3d27" stroke-width="2.4"/></svg>
+    </div>
+    <div>
+      <h1>Futebol <span>Monte Cristo</span></h1>
+      <p>Baba dos amigos · sorteio, cronômetro e artilharia</p>
+    </div>
+    <div class="hd-badge"><b id="hdPresent">0</b><small>presentes</small></div>
+    <div id="authArea"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ========== HOME ========== -->
+  <section class="view active" id="view-home">
+    <h2 class="sec">Baba de hoje<small id="todayLabel"></small></h2>
+    <div class="card public-only guest-banner">
+      <div style="flex:1"><b>Modo visitante</b><br><span class="muted">Você pode ver os últimos babas, quantos gols cada jogador tem e o ranking da artilharia. Para marcar presença, sortear os times e registrar os gols, o Adm precisa entrar.</span></div>
+      <button class="btn lima sm" data-action="open-login">Entrar como Adm</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stPresent">0</b><span>Jogadores presentes</span></div>
+      <div class="stat"><b id="stMatches">0</b><span>Jogos hoje</span></div>
+      <div class="stat"><b id="stGoals">0</b><span>Gols hoje</span></div>
+      <div class="stat"><b id="stTop" style="font-size:19px;padding-top:8px">—</b><span>Artilheiro do baba</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Organizar o baba</h3>
+      <p class="muted" style="margin-bottom:12px">Marque quem veio, sorteie times equilibrados pelas estrelas e use o cronômetro de 7 minutos. Toque no nome de quem fez o gol durante a partida.</p>
+      <div class="hero-actions">
+        <button class="btn lima admin-only" data-nav="times">Sortear os times</button>
+        <button class="btn admin-only" data-nav="partida">Ir para o jogo / cronômetro</button>
+        <button class="btn ghost admin-only" data-nav="jogadores">Cadastrar jogadores</button>
+        <button class="btn ghost" data-nav="artilharia">Ver artilharia</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">Artilharia de hoje</h3><button class="btn sm ghost" data-nav="artilharia">Ver ranking completo</button></div>
+      <div id="homeTopScorers" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Últimos jogos</h3>
+      <div id="homeMatches"></div>
+    </div>
+
+    <div class="card">
+      <h3>Como funcionam as estrelas</h3>
+      <p class="muted">Cada jogador recebe de 1 a 5 estrelas conforme o nível. O sorteio usa essa nota para deixar os times equilibrados: os mais fortes são distribuídos um em cada time.</p>
+      <div class="legend-stars" id="starLegend"></div>
+      <div class="row admin-only" style="margin-top:14px">
+        <span class="muted" style="font-weight:700">Quem é mais forte?</span>
+        <div class="seg" id="starModeSeg">
+          <button data-action="star-mode" data-val="one">1 estrela = craque</button>
+          <button data-action="star-mode" data-val="five">5 estrelas = craque</button>
+        </div>
+      </div>
+      <p class="muted admin-only" style="margin-top:8px">Padrão do app: <b>1 estrela = o melhor</b> (1★ craque, 2★ bom, 3★ regular, 4★ fraco, 5★ iniciante).</p>
+    </div>
+
+    <div class="card admin-only">
+      <h3>Backup dos dados</h3>
+      <p class="muted" style="margin-bottom:12px">Os dados ficam salvos neste aparelho/navegador. Exporte um backup antes de trocar de celular.</p>
+      <div class="row">
+        <button class="btn sm ghost" id="btnExport">Exportar backup</button>
+        <label class="btn sm ghost" for="inputImport" style="cursor:pointer">Importar backup</label>
+        <input type="file" id="inputImport" accept="application/json,.json" hidden>
+        <button class="btn sm danger" id="btnResetAll">Apagar tudo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== JOGADORES ========== -->
+  <section class="view" id="view-jogadores">
+    <h2 class="sec">Jogadores<small>Cadastre o elenco, dê a nota em estrelas e marque quem veio hoje</small></h2>
+    <div id="sampleNotice"></div>
+    <div class="card">
+      <div class="row between">
+        <h3 style="margin:0">Elenco (<span id="playersCount">0</span>)</h3>
+        <button class="btn lima admin-only" id="btnAddPlayer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+          Novo jogador
+        </button>
+      </div>
+      <div class="row admin-only" style="margin-top:12px">
+        <button class="btn sm ghost" data-action="all-present">Marcar todos presentes</button>
+        <button class="btn sm ghost" data-action="clear-present">Limpar presença</button>
+      </div>
+      <div class="legend-stars" id="starLegend2"></div>
+    </div>
+
+    <div class="toolbar">
+      <input class="input" id="playerSearch" type="search" placeholder="Buscar jogador...">
+      <select class="input" id="playerFilter">
+        <option value="all">Todos</option>
+        <option value="present">Somente presentes</option>
+        <option value="1">1 estrela</option><option value="2">2 estrelas</option>
+        <option value="3">3 estrelas</option><option value="4">4 estrelas</option><option value="5">5 estrelas</option>
+      </select>
+      <select class="input" id="playerSort">
+        <option value="skill">Ordenar: melhores primeiro</option>
+        <option value="goals">Ordenar: mais gols</option>
+        <option value="name">Ordenar: nome (A-Z)</option>
+      </select>
+    </div>
+    <div id="playersList"></div>
+
+    <div class="card">
+      <h3>Distribuição por estrelas</h3>
+      <div class="dist" id="starDist"></div>
+    </div>
+  </section>
+
+  <!-- ========== TIMES ========== -->
+  <section class="view" id="view-times">
+    <h2 class="sec">Sortear times<small>Equilíbrio automático pela nota em estrelas dos jogadores presentes</small></h2>
+    <div class="card admin-only">
+      <div class="controls">
+        <div class="field"><label>Jogadores por time</label>
+          <select class="input" id="selTeamSize">
+            <option value="3">3 x 3</option><option value="4">4 x 4</option>
+            <option value="5" selected>5 x 5</option><option value="6">6 x 6</option><option value="7">7 x 7</option>
+          </select>
+        </div>
+        <div class="field"><label>Quantidade de times</label>
+          <select class="input" id="selNumTeams">
+            <option value="2" selected>2 times (jogo direto)</option>
+            <option value="3">3 times (rodízio)</option>
+            <option value="4">4 times (rodízio)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row between" style="margin-top:14px">
+        <label class="row" style="gap:8px;font-weight:700;font-size:14px">
+          <span class="switch"><input type="checkbox" id="chkOnlyPresent" checked><span class="track"></span></span>
+          Somente quem veio hoje
+        </label>
+        <span class="chip" id="poolInfo">0 disponíveis</span>
+      </div>
+      <p class="muted" id="poolHint" style="margin-top:8px"></p>
+      <button class="btn lima wide" id="btnSortear" style="margin-top:14px;font-size:17px;padding:15px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        Sortear times agora
+      </button>
+      <button class="btn ghost wide" id="btnResortear" style="margin-top:9px" disabled>Embaralhar e sortear de novo</button>
+    </div>
+    <div id="teamsArea"></div>
+  </section>
+
+  <!-- ========== PARTIDA ========== -->
+  <section class="view" id="view-partida">
+    <h2 class="sec">Partida e cronômetro<small>Cronômetro de 7 minutos por jogo · toque no jogador para marcar o gol</small></h2>
+
+    <div class="card timer-card" id="timerCard">
+      <div class="timer-ended" id="timerEnded">Tempo esgotado! Finalize a partida ou aperte em continuar jogando.</div>
+      <div class="clock" id="clock">07:00</div>
+      <div class="presets admin-only" id="presets">
+        <button class="preset" data-action="set-duration" data-min="5">5 min</button>
+        <button class="preset sel" data-action="set-duration" data-min="7">7 min</button>
+        <button class="preset" data-action="set-duration" data-min="10">10 min</button>
+        <button class="preset" data-action="set-duration" data-min="15">15 min</button>
+      </div>
+      <div class="progress"><div id="timerBar"></div></div>
+      <div class="timer-btns admin-only">
+        <button class="btn lima" id="btnTimerToggle" style="min-width:140px">Iniciar</button>
+        <button class="btn ghost" id="btnTimerReset">Zerar</button>
+        <button class="btn ghost" id="btnTimerPlus">+1 min</button>
+      </div>
+      <p class="admin-only" style="font-size:12px;color:#bcdcc4;margin-top:11px">O cronômetro apita e vibra quando acaba. Ao mudar a duração, ele volta ao início.</p>
+    </div>
+
+    <div id="matchArea"></div>
+  </section>
+
+  <!-- ========== ARTILHARIA ========== -->
+  <section class="view" id="view-artilharia">
+    <h2 class="sec">Artilharia<small>Quem mais fez gols no baba — hoje e no geral</small></h2>
+    <div class="row between" style="margin-bottom:14px">
+      <div class="seg" id="artSeg">
+        <button data-action="art-period" data-val="today" class="sel">Hoje</button>
+        <button data-action="art-period" data-val="all">Todo o período</button>
+      </div>
+      <span class="chip" id="artSummary"></span>
+    </div>
+    <div id="artArea"></div>
+    <div class="card">
+      <h3>Histórico de jogos</h3>
+      <div id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomNav">
+  <button data-nav="home" class="sel"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8M5 9v11h14V9"/></svg>Início</button>
+  <button data-nav="jogadores"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.5a3.5 3.5 0 010 6.5M17.5 15.2c2 .6 3.4 2.2 4 4.8"/></svg>Jogadores<span class="nb" id="navPresent" hidden>0</span></button>
+  <button data-nav="times"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Times</button>
+  <button data-nav="partida"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="7"/><path d="M12 11l2.5-2.5M9 3h6M12 3v4"/></svg>Jogo</button>
+  <button data-nav="artilharia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 01-10 0zM7 5H4a1 1 0 00-1 1c0 2.4 1.9 4 4 4M17 5h3a1 1 0 011 1c0 2.4-1.9 4-4 4M12 14v3M8.5 21h7M12 17l-2 4h4z"/></svg>Artilharia</button>
+</nav>
+
+<!-- Modal login Adm -->
+<div class="overlay" id="loginModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" style="max-width:380px">
+    <h3 id="loginTitle">Entrar como Adm</h3>
+    <p class="muted" style="margin-bottom:14px">Somente o Adm pode cadastrar jogadores, sortear times, usar o cronômetro e registrar os gols. Visitantes não precisam de login.</p>
+    <div class="login-error" id="loginError">Usuário ou senha incorretos. Tente de novo.</div>
+    <form class="form-grid" id="loginForm" style="margin-top:12px">
+      <div class="field"><label for="loginUser">Usuário</label><input class="input" id="loginUser" autocomplete="username" maxlength="30" placeholder="Usuário do Adm"></div>
+      <div class="field"><label for="loginPass">Senha</label><input class="input" id="loginPass" type="password" autocomplete="current-password" maxlength="40" placeholder="Senha"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" class="btn ghost" id="btnCancelLogin">Cancelar</button>
+        <button type="submit" class="btn lima">Entrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal jogador -->
+<div class="overlay" id="playerModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Novo jogador</h3>
+    <form class="form-grid" id="playerForm">
+      <input type="hidden" id="fId">
+      <div class="form-2">
+        <div class="field"><label for="fName">Nome *</label><input class="input" id="fName" required maxlength="40" placeholder="Ex.: Rafael" autocomplete="off"></div>
+        <div class="field"><label for="fNick">Apelido</label><input class="input" id="fNick" maxlength="24" placeholder="Ex.: Rafa" autocomplete="off"></div>
+      </div>
+      <div class="form-2">
+        <div class="field"><label for="fPos">Posição</label>
+          <select class="input" id="fPos">
+            <option>Goleiro</option><option>Zagueiro</option><option>Lateral</option>
+            <option>Volante</option><option>Meio</option><option>Atacante</option>
+          </select>
+        </div>
+        <div class="field"><label>Veio hoje</label>
+          <label class="row" style="gap:9px;font-weight:700;padding-top:8px"><span class="switch"><input type="checkbox" id="fPresent"><span class="track"></span></span><span id="fPresentLbl">Não</span></label>
+        </div>
+      </div>
+      <div class="field"><label>Nível em estrelas</label>
+        <div class="star-picker" id="starPicker"></div>
+        <p class="muted" id="starPickerHint" style="margin-top:7px"></p>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" class="btn ghost" id="btnCancelPlayer">Cancelar</button>
+        <button type="submit" class="btn lima">Salvar jogador</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= Estado ================= */
+const KEY = "futebolMonteCristo.v1";
+const TEAM_STYLES = [
+  {name:"Azul",     bg:"#2563eb", fg:"#ffffff"},
+  {name:"Vermelho", bg:"#dc2626", fg:"#ffffff"},
+  {name:"Branco",   bg:"#f1f5f9", fg:"#132018"},
+  {name:"Preto",    bg:"#15181d", fg:"#ffffff"}
+];
+const POSITIONS = ["Goleiro","Zagueiro","Lateral","Volante","Meio","Atacante"];
+
+let state = loadState();
+let ui = { view:"home", search:"", filter:"all", sort:"skill", artPeriod:"today", formStars:3, editingId:null };
+
+/* ================= Acesso: Adm x visitante =================
+   Visitante (sem login): só leitura — últimos jogos, gols e ranking.
+   Adm: pode editar tudo. Troque usuário/senha abaixo se quiser. */
+const ADMIN_USER = "Adm1";
+const ADMIN_PASS = "jaca1227";
+function sessGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function sessSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+function sessDel(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+let isAdmin = sessGet("mcAdmin") === "1";
+
+function renderAuthArea(){
+  $("authArea").innerHTML = isAdmin
+    ? `<span class="auth-chip">Adm
+         <button data-action="logout">Sair</button></span>`
+    : `<button class="auth-btn" data-action="open-login">
+         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+         Sou o Adm — Entrar</button>`;
+}
+function applyAuthUI(){
+  document.body.classList.toggle("locked", !isAdmin);
+  renderAuthArea();
+}
+function openLogin(){
+  $("loginError").classList.remove("show");
+  $("loginModal").classList.add("open");
+  setTimeout(()=>$("loginUser").focus(), 60);
+}
+function closeLogin(){ $("loginModal").classList.remove("open"); }
+function tryLogin(user, pass){
+  const ok = String(user||"").trim().toLowerCase() === ADMIN_USER.toLowerCase() && String(pass||"") === ADMIN_PASS;
+  if(!ok) return false;
+  isAdmin = true; sessSet("mcAdmin","1");
+  applyAuthUI(); renderAll(); closeLogin();
+  toast("Bem-vindo, Adm!");
+  return true;
+}
+function doLogout(){
+  isAdmin = false; sessDel("mcAdmin");
+  closeLogin(); applyAuthUI(); renderAll(); goTo("home");
+  toast("Você saiu do acesso de Adm. Agora está no modo visitante.");
+}
+function requireAdmin(){
+  if(isAdmin) return true;
+  toast("Somente o Adm pode fazer isso. Faça login para continuar.", true);
+  openLogin();
+  return false;
+}
+/* listeners do login registrados na inicialização (embaixo), após o helper $ */
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && Array.isArray(s.players)) return s; }
+  }catch(e){}
+  return seed();
+}
+function seed(){
+  const mk=(name,pos,stars,present,i)=>({id:uid()+i,name,nick:"",position:pos,stars,present,sample:true});
+  const s = {
+    players:[
+      mk("Rafael","Goleiro",1,true,1), mk("Bruno","Zagueiro",3,true,2), mk("Caio","Lateral",2,true,3),
+      mk("Diego","Atacante",1,true,4), mk("Felipe","Meio",2,true,5), mk("Gabriel","Atacante",3,true,6),
+      mk("Hugo","Goleiro",4,false,7), mk("Igor","Meio",3,true,8), mk("João Pedro","Zagueiro",2,true,9),
+      mk("Lucas","Lateral",4,false,10), mk("Matheus","Meio",2,true,11), mk("Nicolas","Atacante",3,true,12),
+      mk("Otávio","Zagueiro",5,false,13), mk("Pedro Henrique","Meio",4,false,14)
+    ],
+    matches:[], teams:[], reserves:[], currentMatch:null, lastMatchId:null,
+    settings:{duration:7, bestIsOne:true, sound:true, teamSize:5, numTeams:2, onlyPresent:true}
+  };
+  return s;
+}
+
+/* ================= Utilidades ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const getPlayer = id => state.players.find(p=>p.id===id);
+function todayKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function isToday(m){ return m.dateKey===todayKey(); }
+function fmtDate(ds){ const [y,m,d]=ds.split("-"); return d+"/"+m+"/"+y; }
+function fmtClock(sec){ sec=Math.max(0,Math.ceil(sec)); return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+function fmtElapsed(sec){ sec=Math.max(0,Math.floor(sec)); return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+function initials(name){ const parts=String(name).trim().split(/\s+/); return ((parts[0]||"?")[0]+((parts[1]||"")[0]||"")).toUpperCase(); }
+function shuffle(a){ const x=a.slice(); for(let i=x.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; }
+
+/* Estrelas: bestIsOne=true => 1 estrela é o craque (padrão pedido). skill 5=mais forte … 1=mais fraco */
+function skillOf(stars){ return state.settings.bestIsOne ? (6-stars) : stars; }
+function starLabel(stars){
+  if(state.settings.bestIsOne) return {1:"Craque",2:"Bom",3:"Regular",4:"Fraco",5:"Iniciante"}[stars]||"";
+  return {5:"Craque",4:"Bom",3:"Regular",2:"Fraco",1:"Iniciante"}[stars]||"";
+}
+function starBadge(stars){ return `<span class="chip star">★ ${stars} · ${esc(starLabel(stars))}</span>`; }
+function legendHTML(){
+  const arr=[1,2,3,4,5];
+  return arr.map(n=>`<span class="chip star">★ ${n} · ${esc(starLabel(n))}</span>`).join("");
+}
+
+/* Estatísticas derivadas dos jogos salvos */
+function computeStats(){
+  const map = {};
+  const ensure = id => { if(!map[id]) map[id]={goals:0,goalsToday:0,matches:0,matchesToday:0,wins:0}; return map[id]; };
+  state.players.forEach(p=>ensure(p.id));
+  state.matches.forEach(m=>{
+    const t = isToday(m);
+    (m.teamAIds||[]).forEach(id=>{ const s=ensure(id); s.matches++; if(t)s.matchesToday++; if(m.scoreA>m.scoreB)s.wins++; });
+    (m.teamBIds||[]).forEach(id=>{ const s=ensure(id); s.matches++; if(t)s.matchesToday++; if(m.scoreB>m.scoreA)s.wins++; });
+    (m.goals||[]).forEach(g=>{ const s=ensure(g.playerId); s.goals++; if(t)s.goalsToday++; });
+  });
+  return map;
+}
+function artilharia(period){
+  const map={};
+  state.matches.forEach(m=>{
+    if(period==="today" && !isToday(m)) return;
+    (m.goals||[]).forEach(g=>{
+      const key=g.playerId||g.playerName;
+      if(!map[key]){ const p=getPlayer(g.playerId); map[key]={id:g.playerId,name:(p?p.name:g.playerName),nick:p?p.nick:"",stars:p?p.stars:null,position:p?p.position:"",goals:0}; }
+      map[key].goals++;
+    });
+  });
+  // jogos disputados (apenas de quem está na artilharia)
+  const stats=computeStats();
+  return Object.values(map).map(e=>({...e, matches:(stats[e.id]||{}).matches||0, wins:(stats[e.id]||{}).wins||0}))
+    .sort((a,b)=> b.goals-a.goals || a.name.localeCompare(b.name,"pt-BR"));
+}
+
+let toastTimer=null;
+function toast(msg, isErr){
+  const t=$("toast"); t.textContent=msg; t.className="show"+(isErr?" err":"");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ t.className=""; }, 2600);
+}
+
+/* ================= Navegação ================= */
+const VIEWS=["home","jogadores","times","partida","artilharia"];
+function goTo(view){
+  ui.view=view;
+  VIEWS.forEach(v=>$("view-"+v).classList.toggle("active", v===view));
+  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("sel", b.dataset.nav===view));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-nav]").forEach(el=>{
+  el.addEventListener("click", ()=>goTo(el.dataset.nav));
+});
+
+/* ================= Cronômetro ================= */
+let timer = { durationSec: state.settings.duration*60, remainingSec: state.settings.duration*60, endAt:null, running:false, interval:null, finished:false };
+let audioCtx=null;
+function beep(){
+  if(!state.settings.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const t0=audioCtx.currentTime;
+    [0,0.28,0.56].forEach(off=>{
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="square"; o.frequency.value=880;
+      g.gain.setValueAtTime(.0001,t0+off); g.gain.exponentialRampToValueAtTime(.25,t0+off+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,t0+off+.22);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t0+off); o.stop(t0+off+.25);
+    });
+  }catch(e){}
+}
+function renderClock(){
+  $("clock").textContent = fmtClock(timer.remainingSec);
+  $("clock").classList.toggle("small", timer.finished);
+  const pct = timer.durationSec>0 ? (timer.remainingSec/timer.durationSec*100) : 0;
+  $("timerBar").style.width = pct+"%";
+  $("btnTimerToggle").textContent = timer.running ? "Pausar" : (timer.finished ? "Continuar jogando" : (timer.remainingSec<timer.durationSec ? "Continuar" : "Iniciar"));
+  document.querySelectorAll("#presets .preset").forEach(b=>b.classList.toggle("sel", +b.dataset.min*60===timer.durationSec && !timer.finished));
+  $("timerEnded").classList.toggle("show", timer.finished);
+}
+function stopTimerInt(){ if(timer.interval){ clearInterval(timer.interval); timer.interval=null; } }
+function timerTick(){
+  timer.remainingSec = Math.max(0,(timer.endAt-Date.now())/1000);
+  if(timer.remainingSec<=0){
+    timer.remainingSec=0; timer.running=false; timer.finished=true; stopTimerInt();
+    beep(); if(navigator.vibrate) navigator.vibrate([250,120,250,120,400]);
+    const c=$("timerCard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+    toast("Fim do tempo! Finalize a partida.");
+  }
+  renderClock();
+}
+function toggleTimer(){
+  if(timer.running){
+    timer.running=false; stopTimerInt();
+  }else{
+    if(timer.finished){ // continuar jogando: ganha +1 min a partir de zerado
+      timer.durationSec+=60; timer.remainingSec=60; timer.finished=false;
+      state.settings.duration = Math.round(timer.durationSec/60); save();
+      toast("Tempo extra: +1 minuto.");
+    }
+    timer.endAt = Date.now() + timer.remainingSec*1000;
+    timer.running = true;
+    timer.interval = setInterval(timerTick,200);
+    // desbloqueia áudio no gesto do usuário
+    try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }catch(e){}
+  }
+  renderClock();
+}
+function resetTimer(){
+  stopTimerInt(); timer.running=false; timer.finished=false;
+  timer.remainingSec=timer.durationSec; renderClock();
+}
+function setDuration(min){
+  timer.durationSec=min*60; state.settings.duration=min; save(); resetTimer();
+}
+$("btnTimerToggle").addEventListener("click", ()=>{ if(requireAdmin()) toggleTimer(); });
+$("btnTimerReset").addEventListener("click", ()=>{ if(!requireAdmin()) return; resetTimer(); toast("Cronômetro zerado."); });
+$("btnTimerPlus").addEventListener("click", ()=>{
+  if(!requireAdmin()) return;
+  timer.durationSec+=60; timer.remainingSec+=60;
+  if(timer.running) timer.endAt+=60000;
+  if(timer.finished){ timer.finished=false; }
+  state.settings.duration=Math.round(timer.durationSec/60); save(); renderClock(); toast("+1 minuto no cronômetro.");
+});
+
+/* ================= Jogadores ================= */
+function openPlayerModal(player){
+  if(!requireAdmin()) return;
+  ui.editingId = player ? player.id : null;
+  $("modalTitle").textContent = player ? "Editar jogador" : "Novo jogador";
+  $("fId").value = player ? player.id : "";
+  $("fName").value = player ? player.name : "";
+  $("fNick").value = player ? (player.nick||"") : "";
+  $("fPos").value = player ? (player.position||"Meio") : "Meio";
+  $("fPresent").checked = player ? !!player.present : true;
+  $("fPresentLbl").textContent = $("fPresent").checked ? "Sim, veio hoje" : "Não";
+  ui.formStars = player ? player.stars : 3;
+  renderStarPicker();
+  $("playerModal").classList.add("open");
+  setTimeout(()=>$("fName").focus(),60);
+}
+function closePlayerModal(){ $("playerModal").classList.remove("open"); ui.editingId=null; }
+function renderStarPicker(){
+  $("starPicker").innerHTML = [1,2,3,4,5].map(n=>
+    `<button type="button" class="star-opt ${n===ui.formStars?"sel":""}" data-action="pick-star" data-val="${n}">★ ${n}<small>${esc(starLabel(n))}</small></button>`).join("");
+  $("starPickerHint").textContent = state.settings.bestIsOne
+    ? "1 estrela = craque (mais forte) · 5 estrelas = iniciante."
+    : "5 estrelas = craque (mais forte) · 1 estrela = iniciante.";
+}
+$("btnAddPlayer").addEventListener("click", ()=>openPlayerModal(null));
+$("btnCancelPlayer").addEventListener("click", closePlayerModal);
+$("playerModal").addEventListener("click", e=>{ if(e.target===$("playerModal")) closePlayerModal(); });
+$("fPresent").addEventListener("change", e=>{ $("fPresentLbl").textContent = e.target.checked ? "Sim, veio hoje" : "Não"; });
+$("playerForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!requireAdmin()) return;
+  const name=$("fName").value.trim();
+  if(!name){ toast("Digite o nome do jogador.",true); return; }
+  const dup = state.players.find(p=>p.name.toLowerCase()===name.toLowerCase() && p.id!==ui.editingId);
+  if(dup){ toast("Já existe um jogador chamado "+dup.name+".",true); return; }
+  const data={ name, nick:$("fNick").value.trim(), position:$("fPos").value, stars:ui.formStars, present:$("fPresent").checked };
+  if(ui.editingId){
+    Object.assign(getPlayer(ui.editingId), data);
+    toast(name+" atualizado.");
+  }else{
+    state.players.push({id:uid(), ...data});
+    toast(name+" cadastrado. Boa bola!");
+  }
+  save(); closePlayerModal(); renderAll();
+});
+
+function renderPlayers(){
+  const stats=computeStats();
+  let list=state.players.slice();
+  if(ui.filter==="present") list=list.filter(p=>p.present);
+  else if(/^[1-5]$/.test(ui.filter)) list=list.filter(p=>p.stars===+ui.filter);
+  if(ui.search) list=list.filter(p=>(p.name+" "+(p.nick||"")).toLowerCase().includes(ui.search.toLowerCase()));
+  if(ui.sort==="skill") list.sort((a,b)=> skillOf(b.stars)-skillOf(a.stars) || ((stats[b.id]||{}).goals||0)-((stats[a.id]||{}).goals||0) || a.name.localeCompare(b.name,"pt-BR"));
+  else if(ui.sort==="goals") list.sort((a,b)=> ((stats[b.id]||{}).goals||0)-((stats[a.id]||{}).goals||0) || skillOf(b.stars)-skillOf(a.stars));
+  else list.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+
+  $("playersCount").textContent = state.players.length;
+  const hasSample = state.players.some(p=>p.sample);
+  $("sampleNotice").innerHTML = hasSample ?
+    `<div class="notice"><span style="flex:1"><b>Jogadores de exemplo carregados</b> para você testar. Edite os nomes ou apague os exemplos.</span>
+     ${isAdmin?'<button class="btn sm warn" data-action="remove-samples">Apagar exemplos</button>':''}</div>` : "";
+
+  if(!list.length){
+    $("playersList").innerHTML = `<div class="empty"><b>Nenhum jogador por aqui</b>${state.players.length? "Ajuste a busca ou o filtro acima." : "Toque em \u201CNovo jogador\u201D para cadastrar o primeiro craque."}</div>`;
+  }else{
+    $("playersList").innerHTML = list.map(p=>{
+      const s=stats[p.id]||{goals:0,matches:0};
+      return `<div class="player">
+        <div class="avatar skill${skillOf(p.stars)}">${esc(initials(p.name))}</div>
+        <div class="info">
+          <div class="name">${esc(p.name)}${p.nick?` <span class="muted" style="font-weight:600">(${esc(p.nick)})</span>`:""}</div>
+          <div class="sub"><span class="chip pos">${esc(p.position||"")}</span>${starBadge(p.stars)}<span>Gols: <b>${s.goals}</b> · Jogos: <b>${s.matches}</b></span></div>
+        </div>
+        <label class="present-wrap admin-only"><span class="switch"><input type="checkbox" class="present-toggle" data-id="${p.id}" ${p.present?"checked":""}><span class="track"></span></span><small>Veio hoje</small></label>
+        <button class="icon-btn admin-only" data-action="edit-player" data-id="${p.id}" title="Editar" aria-label="Editar ${esc(p.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.8 2.8 0 114 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
+        <button class="icon-btn red admin-only" data-action="delete-player" data-id="${p.id}" title="Apagar" aria-label="Apagar ${esc(p.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+      </div>`;
+    }).join("");
+  }
+
+  // distribuição
+  const max=Math.max(1,...[1,2,3,4,5].map(n=>state.players.filter(p=>p.stars===n).length));
+  $("starDist").innerHTML=[1,2,3,4,5].map(n=>{
+    const c=state.players.filter(p=>p.stars===n).length;
+    return `<div class="dist-row"><span>★ ${n} · ${esc(starLabel(n))}</span><div class="bar"><div style="width:${c/max*100}%"></div></div><span>${c}</span></div>`;
+  }).join("");
+}
+$("playerSearch").addEventListener("input", e=>{ ui.search=e.target.value; renderPlayers(); });
+$("playerFilter").addEventListener("change", e=>{ ui.filter=e.target.value; renderPlayers(); });
+$("playerSort").addEventListener("change", e=>{ ui.sort=e.target.value; renderPlayers(); });
+
+/* ================= Sorteio de times ================= */
+function poolPlayers(){
+  return state.players.filter(p=> !state.settings.onlyPresent || p.present);
+}
+function sortear(){
+  if(!requireAdmin()) return false;
+  const size=+state.settings.teamSize, nT=+state.settings.numTeams;
+  const pool=poolPlayers();
+  if(pool.length < nT*2){ toast("Precisa de pelo menos "+(nT*2)+" jogadores ("+(state.settings.onlyPresent?"presentes":"no elenco")+"). Marque quem veio hoje na aba Jogadores.",true); return false; }
+  const slots=Math.min(pool.length, size*nT);
+  const shuffled=shuffle(pool);
+  const playing=shuffled.slice(0,slots);
+  const reserveIds=shuffled.slice(slots).map(p=>p.id);
+  // ordena do mais forte para o mais fraco (empate = ordem embaralhada) e distribui 1 a 1 nos times mais fracos/menores
+  playing.sort((a,b)=> skillOf(b.stars)-skillOf(a.stars));
+  const teams=Array.from({length:nT},(_,i)=>({name:TEAM_STYLES[i].name, bg:TEAM_STYLES[i].bg, fg:TEAM_STYLES[i].fg, ids:[], skill:0}));
+  const maxPer=Math.ceil(slots/nT);
+  playing.forEach(p=>{
+    let cand=shuffle(teams).filter(t=>t.ids.length<maxPer);
+    cand.sort((a,b)=> a.ids.length-b.ids.length || a.skill-b.skill);
+    const t=cand[0]; t.ids.push(p.id); t.skill+=skillOf(p.stars);
+  });
+  state.teams=teams.map(t=>({name:t.name,bg:t.bg,fg:t.fg,ids:t.ids}));
+  state.reserves=reserveIds;
+  save(); renderTeams(); renderMatch();
+  $("btnResortear").disabled=false;
+  toast("Times sorteados e equilibrados!");
+  return true;
+}
+function teamStrength(ids){
+  if(!ids.length) return 0;
+  const total=ids.reduce((acc,id)=>{ const p=getPlayer(id); return acc+(p?skillOf(p.stars):0); },0);
+  return (total/ids.length).toFixed(1);
+}
+function renderTeams(){
+  $("selTeamSize").value=String(state.settings.teamSize);
+  $("selNumTeams").value=String(state.settings.numTeams);
+  $("chkOnlyPresent").checked=!!state.settings.onlyPresent;
+  const pool=poolPlayers();
+  const size=+state.settings.teamSize, nT=+state.settings.numTeams;
+  const slots=Math.min(pool.length,size*nT);
+  $("poolInfo").textContent = pool.length+" disponíveis";
+  $("poolHint").textContent = pool.length===0
+    ? "Ninguém marcado como presente. Vá em Jogadores e ligue \u201CVeio hoje\u201D para quem chegou."
+    : "Serão usados "+slots+" jogadores ("+size+" por time, "+nT+" times) e "+(pool.length-slots)+" ficam de reserva para o próximo jogo.";
+
+  if(!state.teams.length){
+    $("teamsArea").innerHTML=`<div class="empty"><b>Nenhum sorteio ainda</b>${isAdmin?"Escolha o tamanho dos times e toque em \u201CSortear times agora\u201D.":"O Adm ainda não sorteou os times do próximo baba. Volte aqui quando ele sortear."}</div>`;
+    return;
+  }
+  const teamOptions = state.teams.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join("");
+  $("teamsArea").innerHTML =
+    `<div class="teams-grid">`+ state.teams.map((t,ti)=>{
+      const rows=t.ids.map(id=>{
+        const p=getPlayer(id); if(!p) return "";
+        return `<div class="team-player"><span class="avatar skill${skillOf(p.stars)}" style="width:38px;height:38px;font-size:13px">${esc(initials(p.name))}</span>
+          <span class="nm">${esc(p.name)} <span class="muted" style="font-weight:600;font-size:12px">${esc(p.position||"")}</span></span>
+          ${starBadge(p.stars)}
+          ${isAdmin?`<button class="rm" data-action="remove-from-team" data-team="${ti}" data-id="${p.id}" title="Tirar do time" aria-label="Tirar ${esc(p.name)} do time">×</button>`:""}</div>`;
+      }).join("");
+      return `<div class="team-card">
+        <div class="team-head" style="background:${t.bg};color:${t.fg}">
+          <input class="team-name-input" data-idx="${ti}" value="${esc(t.name)}" maxlength="18" aria-label="Nome do time" ${isAdmin?"":"readonly"}>
+          <span class="str">Força média ${teamStrength(t.ids)}</span>
+        </div>
+        ${rows || `<p class="muted" style="padding:12px 14px">Time vazio.</p>`}
+      </div>`;
+    }).join("") + `</div>` +
+    `<div class="card" style="margin-top:12px"><h3>Reservas / próximo jogo (${state.reserves.length})</h3>
+      ${state.reserves.length ? state.reserves.map(id=>{
+        const p=getPlayer(id); if(!p) return "";
+        return `<div class="reserve-row"><span class="avatar skill${skillOf(p.stars)}" style="width:36px;height:36px;font-size:12px">${esc(initials(p.name))}</span>
+          <span style="font-weight:700;flex:1">${esc(p.name)}</span>${starBadge(p.stars)}
+          ${isAdmin?`<select class="reserve-add" data-id="${p.id}" aria-label="Colocar ${esc(p.name)} em um time"><option value="">Entrar no time…</option>${teamOptions}</select>`:""}</div>`;
+      }).join("") : `<p class="muted">Sem reservas nesta formação.</p>`}
+      <div class="row admin-only" style="margin-top:14px">
+        <button class="btn lima grow" data-action="start-match" style="flex:1">Levar para o jogo</button>
+        <button class="btn ghost" id="btnResortear2">Sortear de novo</button>
+      </div>
+    </div>`;
+  const b2=$("btnResortear2"); if(b2) b2.addEventListener("click", ()=>{ if(sortear()){} });
+}
+$("btnSortear").addEventListener("click", ()=>sortear());
+$("btnResortear").addEventListener("click", ()=>sortear());
+$("selTeamSize").addEventListener("change", e=>{ state.settings.teamSize=+e.target.value; save(); renderTeams(); });
+$("selNumTeams").addEventListener("change", e=>{ state.settings.numTeams=+e.target.value; save(); renderTeams(); });
+$("chkOnlyPresent").addEventListener("change", e=>{ state.settings.onlyPresent=e.target.checked; save(); renderTeams(); });
+
+/* ================= Partida ================= */
+function currentScores(m){ let a=0,b=0; (m.goals||[]).forEach(g=>{ if(g.team==="A")a++; else b++; }); return {a,b}; }
+function newMatchFromTeams(tA,tB){
+  return { id:uid(), dateKey:todayKey(), createdAt:new Date().toISOString(),
+    teamAName:tA.name, teamBName:tB.name, teamAIds:tA.ids.slice(), teamBIds:tB.ids.slice(), goals:[], durationMin:Math.round(timer.durationSec/60) };
+}
+function startMatchFromDraw(){
+  if(!requireAdmin()) return;
+  if(state.teams.length<2){ toast("Sorteie os times primeiro.",true); goTo("times"); return; }
+  state.currentMatch=newMatchFromTeams(state.teams[0],state.teams[1]);
+  state.lastMatchId=null; save(); resetTimer(); renderMatch(); goTo("partida");
+  toast("Partida montada: "+state.currentMatch.teamAName+" x "+state.currentMatch.teamBName+". Aperte Iniciar no cronômetro!");
+}
+function goalMinuteNow(){
+  const elapsed = timer.durationSec - timer.remainingSec;
+  return fmtElapsed(elapsed);
+}
+function renderMatch(){
+  const area=$("matchArea");
+  const m=state.currentMatch;
+  const last = state.matches.find(x=>x.id===state.lastMatchId);
+
+  if(!m){
+    area.innerHTML = `<div class="card">
+      <h3>Próxima partida</h3>
+      ${last ? `<div class="notice" style="background:#eaf5ec;border-color:#bfe3c9">
+          <span style="flex:1"><b>Último jogo:</b> ${esc(last.teamAName)} ${last.scoreA} × ${last.scoreB} ${esc(last.teamBName)}${scorerLine(last)?" · Gols: "+esc(scorerLine(last)):""}</span></div>
+        <button class="btn lima wide admin-only" data-action="next-match">Próximo jogo (rodízio: vencedor fica)</button>
+        <button class="btn ghost wide admin-only" data-action="start-match" style="margin-top:9px">Recomeçar com os times sorteados</button>
+        <p class="muted public-only" style="margin-top:6px">O próximo jogo será montado pelo Adm.</p>`
+      : state.teams.length>=2
+        ? `<p class="muted" style="margin-bottom:12px">Times já sorteados: <b>${esc(state.teams.map(t=>t.name).join(", "))}</b>${isAdmin?". Monte o jogo e comece o cronômetro de 7 minutos.":" — aguardando o Adm montar a partida."}</p>
+           <button class="btn lima wide admin-only" data-action="start-match">Iniciar partida com os times sorteados</button>`
+        : `<div class="empty" style="border:none;padding:6px"><b>Nenhuma partida montada</b>${isAdmin?"Sorteie os times para começar o baba.":"O Adm ainda não montou a próxima partida."}</div>
+           <button class="btn lima wide admin-only" data-action="quick-draw">Sortear e montar a partida</button>`}
+    </div>
+    ${renderHistory(5).recentCard}`;
+    bindMatchSelectors();
+    return;
+  }
+
+  const sc=currentScores(m);
+  const teamOpts = state.teams.length>=2
+    ? state.teams.map((t,i)=>`<option value="${i}">${esc(t.name)} (${t.ids.length})</option>`).join("")
+    : "";
+  const goalBtn = (id,team)=>{
+    const p=getPlayer(id); if(!p) return "";
+    const cnt=m.goals.filter(g=>g.playerId===id).length;
+    const inner=`<span class="avatar skill${skillOf(p.stars)}" style="width:38px;height:38px;font-size:12px">${esc(initials(p.name))}</span>
+      <span style="flex:1">${esc(p.name)} <span class="chip star" style="font-size:10px;padding:1px 7px">★ ${p.stars}</span></span>
+      ${cnt?`<span class="goal-count">${cnt}</span>`:""}`;
+    if(!isAdmin) return `<div class="scorer-btn scorer-static">${inner}</div>`;
+    return `<button class="scorer-btn" data-action="add-goal" data-team="${team}" data-id="${p.id}">${inner}<span class="plus">+ gol</span></button>`;
+  };
+  const rosterCol = (name, ids, team, color)=>{
+    return `<div class="card" style="margin-bottom:0">
+      <h3><span class="chip" style="background:${color};color:#fff;border:none">${esc(name)}</span> <span class="muted">${isAdmin?"toque em quem marcou":""}</span></h3>
+      <div style="display:grid;gap:8px">${ids.map(id=>goalBtn(id,team)).join("") || `<p class="muted">Sem jogadores neste time.</p>`}</div>
+    </div>`;
+  };
+
+  area.innerHTML = `
+    <div class="card">
+      <div class="scoreboard">
+        <div>${state.teams.length>=2 && isAdmin?`<select id="selTeamA" aria-label="Time A">${teamOpts}</select>`:`<b>${esc(m.teamAName)}</b>`}</div>
+        <div class="score">${sc.a} <span class="vs">×</span> ${sc.b}</div>
+        <div>${state.teams.length>=2 && isAdmin?`<select id="selTeamB" aria-label="Time B">${teamOpts}</select>`:`<b>${esc(m.teamBName)}</b>`}</div>
+      </div>
+      <p class="muted" style="text-align:center">Duração do jogo: ${m.durationMin} min · gols marcados: ${m.goals.length}</p>
+    </div>
+    <div class="match-grid">
+      ${rosterCol(m.teamAName, m.teamAIds, "A", "#115e3a")}
+      ${rosterCol(m.teamBName, m.teamBIds, "B", "#0f4c81")}
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row between"><h3 style="margin:0">Gols desta partida</h3>
+        <button class="btn sm ghost admin-only" data-action="undo-goal" ${m.goals.length?"":"disabled"}>Desfazer último gol</button></div>
+      ${m.goals.length ? `<ul class="goal-log">${m.goals.map((g,i)=>`<li><span class="chip" style="background:${g.team==="A"?"#115e3a":"#0f4c81"};color:#fff;border:none">${esc(g.team==="A"?m.teamAName:m.teamBName)}</span>
+        <span style="font-weight:700">${esc(g.playerName)}</span><span class="min">${esc(g.minute)}</span>
+        ${isAdmin?`<button class="del" data-action="remove-goal" data-idx="${i}" aria-label="Apagar gol">×</button>`:""}</li>`).join("")}</ul>`
+        : `<p class="muted" style="margin-top:8px">Nenhum gol ainda. Quando alguém marcar, toque no nome dele no time.</p>`}
+      <div class="row admin-only" style="margin-top:15px">
+        <button class="btn warn" data-action="finish-match" style="flex:1">Finalizar partida</button>
+        <button class="btn ghost" data-action="discard-match">Descartar</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Ao finalizar, o placar e os gols entram para a artilharia e o histórico do baba.</p>
+    </div>
+    ${renderHistory(5).recentCard}`;
+  bindMatchSelectors();
+}
+function bindMatchSelectors(){
+  const sA=$("selTeamA"), sB=$("selTeamB"), m=state.currentMatch;
+  if(!sA||!sB||!m) return;
+  const idxOf=name=>state.teams.findIndex(t=>t.name===name);
+  const ia=idxOf(m.teamAName), ib=idxOf(m.teamBName);
+  if(ia>=0) sA.value=String(ia);
+  if(ib>=0) sB.value=String(ib);
+  const change=()=>{
+    const a=state.teams[+sA.value], b=state.teams[+sB.value];
+    if(!a||!b) return;
+    if(a===b){ toast("Os dois times não podem ser o mesmo.",true); renderMatch(); return; }
+    if(m.goals.length && !confirm("Trocar os times vai apagar os gols desta partida. Continuar?")){ renderMatch(); return; }
+    state.currentMatch=newMatchFromTeams(a,b); save(); resetTimer(); renderMatch();
+  };
+  sA.addEventListener("change",change); sB.addEventListener("change",change);
+}
+function finishMatch(){
+  if(!requireAdmin()) return;
+  const m=state.currentMatch; if(!m) return;
+  const sc=currentScores(m);
+  m.scoreA=sc.a; m.scoreB=sc.b; m.finishedAt=new Date().toISOString();
+  const winner = sc.a>sc.b ? m.teamAName : (sc.b>sc.a ? m.teamBName : "Empate");
+  if(!confirm(`Finalizar?\n\n${m.teamAName} ${sc.a} × ${sc.b} ${m.teamBName}\n`+(winner==="Empate"?"Jogo empatado.":"Vencedor: "+winner))) return;
+  state.matches.push(m);
+  state.currentMatch=null; state.lastMatchId=m.id;
+  save(); stopTimerInt(); timer.running=false; resetTimer();
+  renderAll();
+  const top=scorerLine(m);
+  toast("Jogo salvo! "+m.teamAName+" "+sc.a+" × "+sc.b+" "+m.teamBName+(top?" · Gols: "+top:""));
+}
+function nextMatchRotation(){
+  if(!requireAdmin()) return;
+  const last=state.matches.find(x=>x.id===state.lastMatchId);
+  if(!last){ startMatchFromDraw(); return; }
+  const byName=n=>state.teams.find(t=>t.name===n);
+  const tA=byName(last.teamAName), tB=byName(last.teamBName);
+  let winnerTeam=null, loserTeam=null;
+  if(last.scoreA>last.scoreB){ winnerTeam=tA; loserTeam=tB; }
+  else if(last.scoreB>last.scoreA){ winnerTeam=tB; loserTeam=tA; }
+  else { winnerTeam=tA; loserTeam=tB; }
+  if(!winnerTeam||!loserTeam){ startMatchFromDraw(); return; }
+  // próximo time: um dos sorteados que não jogou, ou as reservas viram um time novo
+  let nextTeam=state.teams.find(t=>t!==tA && t!==tB);
+  if(!nextTeam && state.reserves.length>=2){
+    const ids=state.reserves.slice(0, Math.max(2,+state.settings.teamSize));
+    let nm="Reservas", k=2;
+    while(state.teams.some(t=>t.name===nm)) nm="Reservas "+(k++);
+    nextTeam={name:nm, bg:"#64748b", fg:"#ffffff", ids};
+    state.reserves=state.reserves.slice(ids.length);
+    // quem perdeu vai para a fila das reservas
+    state.reserves=loserTeam.ids.concat(state.reserves);
+    state.teams=state.teams.filter(t=>t!==loserTeam);
+    state.teams.push(nextTeam);
+  }
+  if(!nextTeam){ // só havia 2 times: revanche
+    state.currentMatch=newMatchFromTeams(state.teams[0],state.teams[1]);
+  }else{
+    state.currentMatch=newMatchFromTeams(winnerTeam,nextTeam);
+  }
+  state.lastMatchId=null; save(); resetTimer(); renderAll(); goTo("partida");
+  toast("Próximo jogo: "+state.currentMatch.teamAName+" x "+state.currentMatch.teamBName+" (rodízio).");
+}
+function scorerLine(m){
+  if(!m.goals||!m.goals.length) return "";
+  const cnt={};
+  m.goals.forEach(g=>{ cnt[g.playerName]=(cnt[g.playerName]||0)+1; });
+  return Object.entries(cnt).map(([n,c])=> n+(c>1?" ("+c+")":"")).join(", ");
+}
+
+/* ================= Histórico / Artillaria / Home ================= */
+const renderHistory = limit => {
+  const list = state.matches.slice().reverse().slice(0,limit);
+  const html = list.length ? list.map(m=>`<div class="match-item">
+      <span class="muted" style="font-size:12px;font-weight:700">${fmtDate(m.dateKey)} · ${m.durationMin||7} min</span><br>
+      <span class="sc">${esc(m.teamAName)} ${m.scoreA} × ${m.scoreB} ${esc(m.teamBName)}</span>
+      ${scorerLine(m)?`<div class="gs">Gols: ${esc(scorerLine(m))}</div>`:""}
+    </div>`).join("")
+    : `<p class="muted">Nenhum jogo finalizado ainda. Monte uma partida, marque os gols e finalize.</p>`;
+  return { recentCard:`<div class="card"><h3>Jogos recentes</h3>${html}</div>` };
+};
+
+function renderHome(){
+  const present=state.players.filter(p=>p.present).length;
+  const today=state.matches.filter(isToday);
+  const goalsToday=today.reduce((a,m)=>a+(m.goals||[]).length,0);
+  const art=artilharia("today");
+  $("todayLabel").textContent = new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  $("hdPresent").textContent=present;
+  $("stPresent").textContent=present;
+  $("stMatches").textContent=today.length;
+  $("stGoals").textContent=goalsToday;
+  $("stTop").textContent = art.length ? art[0].name+" ("+art[0].goals+")" : "—";
+  const navP=$("navPresent"); navP.hidden = present===0; navP.textContent=present;
+
+  $("homeTopScorers").innerHTML = art.length ? art.slice(0,3).map((e,i)=>{
+    const p=getPlayer(e.id);
+    return `<div class="rank-row"><span class="rank-pos">${i+1}º</span>
+      <span class="avatar skill${p?skillOf(p.stars):3}" style="width:42px;height:42px;font-size:14px">${esc(initials(e.name))}</span>
+      <span style="flex:1;min-width:0"><b>${esc(e.name)}</b><br><span class="muted" style="font-size:12px">${p?esc(starLabel(p.stars))+" ★ "+p.stars:""} · ${e.matches} jogos</span></span>
+      <span class="gcount"><b>${e.goals}</b><small>gols</small></span></div>`;
+  }).join("") : `<p class="muted">Nenhum gol hoje ainda. Marque os gols na aba Jogo e a artilharia aparece aqui.</p>`;
+
+  const recent=state.matches.slice().reverse().slice(0,5);
+  $("homeMatches").innerHTML = recent.length ? recent.map(m=>`<div class="match-item">
+      <span class="muted" style="font-size:12px;font-weight:700">${fmtDate(m.dateKey)}</span><br>
+      <span class="sc">${esc(m.teamAName)} ${m.scoreA} × ${m.scoreB} ${esc(m.teamBName)}</span>
+      ${scorerLine(m)?`<div class="gs">Gols: ${esc(scorerLine(m))}</div>`:""}</div>`).join("")
+    : `<p class="muted">Nenhum jogo finalizado ainda.</p>`;
+
+  document.querySelectorAll("#starModeSeg button").forEach(b=>{
+    b.classList.toggle("sel", (b.dataset.val==="one")===state.settings.bestIsOne);
+  });
+  $("starLegend").innerHTML=legendHTML();
+}
+
+function renderArt(){
+  document.querySelectorAll("#artSeg button").forEach(b=>b.classList.toggle("sel", b.dataset.val===ui.artPeriod));
+  const art=artilharia(ui.artPeriod);
+  const total=art.reduce((a,e)=>a+e.goals,0);
+  $("artSummary").textContent = total+" gols · "+art.length+" artilheiros";
+  if(!art.length){
+    $("artArea").innerHTML=`<div class="empty" style="margin-bottom:14px"><b>Sem gols ${ui.artPeriod==="today"?"hoje":"no histórico"}</b>Finalize uma partida com gols marcados e veja quem lidera a artilharia do baba.</div>`;
+  }else{
+    const podNames=["1º lugar","2º lugar","3º lugar"];
+    const podOrder=[1,0,2]; // exibe 2º, 1º, 3º no pódio
+    let podHtml=`<div class="podium">`;
+    podOrder.forEach(pi=>{
+      const e=art[pi];
+      podHtml += e ? `<div class="pod p${pi+1}"><div class="place">${podNames[pi]}</div><div class="g">${e.goals}</div><div class="nm">${esc(e.name)}</div><div class="muted" style="font-size:11px">${e.stars?("★ "+e.stars+" · "+esc(starLabel(e.stars))):""}</div></div>`
+        : `<div class="pod p${pi+1}"><div class="place">${podNames[pi]}</div><div class="g" style="color:#c3cfc2">–</div><div class="nm muted">—</div></div>`;
+    });
+    podHtml+=`</div>`;
+    const rows=art.map((e,i)=>{
+      const p=getPlayer(e.id);
+      return `<div class="rank-row"><span class="rank-pos">${i+1}º</span>
+        <span class="avatar skill${p?skillOf(p.stars):3}" style="width:44px;height:44px;font-size:14px">${esc(initials(e.name))}</span>
+        <span style="flex:1;min-width:0"><b>${esc(e.name)}</b>${e.nick?` <span class="muted">(${esc(e.nick)})</span>`:""}<br>
+        <span class="muted" style="font-size:12px">${p?esc(p.position||"")+" · ★ "+p.stars+" "+esc(starLabel(p.stars)):"ex-jogador"} · ${e.matches} jogos · ${e.wins} vitórias</span></span>
+        <span class="gcount"><b>${e.goals}</b><small>gols</small></span></div>`;
+    }).join("");
+    $("artArea").innerHTML=podHtml+rows;
+  }
+  $("historyList").innerHTML = renderHistory(10).recentCard.replace(/^<div class="card"><h3>Jogos recentes<\/h3>/,"").replace(/<\/div>$/,"");
+}
+
+function renderAll(){
+  renderHome(); renderPlayers(); renderTeams(); renderMatch(); renderArt(); renderClock();
+}
+
+/* ================= Ações (delegação) ================= */
+document.addEventListener("click", e=>{
+  const starBtn=e.target.closest('[data-action="pick-star"]');
+  if(starBtn){ ui.formStars=+starBtn.dataset.val; renderStarPicker(); return; }
+
+  const modeBtn=e.target.closest('[data-action="star-mode"]');
+  if(modeBtn){ if(!requireAdmin()) return; state.settings.bestIsOne = modeBtn.dataset.val==="one"; save(); renderAll(); toast(state.settings.bestIsOne?"Agora 1 estrela é o craque.":"Agora 5 estrelas é o craque."); return; }
+
+  const artBtn=e.target.closest('[data-action="art-period"]');
+  if(artBtn){ ui.artPeriod=artBtn.dataset.val; renderArt(); return; }
+
+  const durBtn=e.target.closest('[data-action="set-duration"]');
+  if(durBtn){ if(!requireAdmin()) return; setDuration(+durBtn.dataset.min); toast("Cronômetro ajustado para "+durBtn.dataset.min+" minutos."); return; }
+
+  const act=e.target.closest("[data-action]"); if(!act) return;
+  const a=act.dataset.action, id=act.dataset.id;
+
+  if(a==="open-login"){ openLogin(); return; }
+  if(a==="logout"){ doLogout(); return; }
+  // Ações de edição: só o Adm (visitante vê a tela de login)
+  const ADMIN_ONLY_ACTIONS=["delete-player","remove-samples","all-present","clear-present","remove-from-team","add-goal","undo-goal","remove-goal","discard-match"];
+  if(ADMIN_ONLY_ACTIONS.includes(a) && !requireAdmin()) return;
+
+  if(a==="edit-player"){ const p=getPlayer(id); if(p) openPlayerModal(p); }
+  else if(a==="delete-player"){
+    const p=getPlayer(id); if(!p) return;
+    if(!confirm("Apagar "+p.name+" do elenco?\nOs gols já registrados em jogos finalizados serão mantidos no histórico.")) return;
+    state.players=state.players.filter(x=>x.id!==id);
+    state.teams.forEach(t=>{ t.ids=t.ids.filter(x=>x!==id); });
+    state.teams=state.teams.filter(t=>t.ids.length>0);
+    state.reserves=state.reserves.filter(x=>x!==id);
+    if(state.currentMatch){
+      state.currentMatch.teamAIds=state.currentMatch.teamAIds.filter(x=>x!==id);
+      state.currentMatch.teamBIds=state.currentMatch.teamBIds.filter(x=>x!==id);
+      state.currentMatch.goals=state.currentMatch.goals.filter(g=>g.playerId!==id);
+    }
+    save(); renderAll(); toast(p.name+" apagado.");
+  }
+  else if(a==="remove-samples"){
+    if(!confirm("Apagar todos os jogadores de exemplo? Os jogadores que você cadastrou serão mantidos.")) return;
+    state.players=state.players.filter(p=>!p.sample);
+    state.teams.forEach(t=>{ t.ids=t.ids.filter(x=>{ const pp=getPlayer(x); return pp; }); });
+    state.teams=state.teams.filter(t=>t.ids.length>0);
+    save(); renderAll(); toast("Exemplos apagados. Cadastre seu elenco!");
+  }
+  else if(a==="all-present"){ state.players.forEach(p=>p.present=true); save(); renderAll(); toast("Todo mundo presente!"); }
+  else if(a==="clear-present"){ state.players.forEach(p=>p.present=false); save(); renderAll(); toast("Presença limpa."); }
+  else if(a==="remove-from-team"){
+    const ti=+act.dataset.team, t=state.teams[ti]; if(!t) return;
+    t.ids=t.ids.filter(x=>x!==id);
+    if(!state.reserves.includes(id)) state.reserves.push(id);
+    save(); renderTeams(); renderMatch(); toast("Jogador enviado para as reservas.");
+  }
+  else if(a==="start-match"){ startMatchFromDraw(); }
+  else if(a==="quick-draw"){ if(sortear()) startMatchFromDraw(); }
+  else if(a==="next-match"){ nextMatchRotation(); }
+  else if(a==="add-goal"){
+    const m=state.currentMatch; if(!m) return;
+    const p=getPlayer(id); if(!p) return;
+    const team=act.dataset.team;
+    const inTeam = team==="A" ? m.teamAIds.includes(id) : m.teamBIds.includes(id);
+    if(!inTeam){ toast(p.name+" não está neste time nesta partida.",true); return; }
+    m.goals.push({playerId:p.id, playerName:p.name, team, minute:goalMinuteNow()});
+    save(); renderMatch();
+    toast("Gol de "+p.name+" ("+(team==="A"?m.teamAName:m.teamBName)+") aos "+goalMinuteNow()+".");
+  }
+  else if(a==="undo-goal"){
+    const m=state.currentMatch; if(!m||!m.goals.length) return;
+    const g=m.goals.pop(); save(); renderMatch(); toast("Gol de "+g.playerName+" anulado.");
+  }
+  else if(a==="remove-goal"){
+    const m=state.currentMatch; if(!m) return;
+    const idx=+act.dataset.idx; const g=m.goals[idx]; if(!g) return;
+    m.goals.splice(idx,1); save(); renderMatch(); toast("Gol de "+g.playerName+" removido.");
+  }
+  else if(a==="finish-match"){ finishMatch(); }
+  else if(a==="discard-match"){
+    const m=state.currentMatch; if(!m) return;
+    if(m.goals.length && !confirm("Descartar esta partida e apagar os gols marcados nela?")) return;
+    state.currentMatch=null; save(); stopTimerInt(); timer.running=false; resetTimer(); renderMatch();
+    toast("Partida descartada.");
+  }
+});
+document.addEventListener("change", e=>{
+  if(e.target.classList.contains("present-toggle")){
+    const p=getPlayer(e.target.dataset.id); if(!p) return;
+    if(!isAdmin){ e.target.checked=!!p.present; requireAdmin(); return; }
+    p.present=e.target.checked; save(); renderHome(); renderTeams();
+    toast(p.name+(p.present?" chegou!":" saiu da presença."));
+  }
+  if(e.target.classList.contains("reserve-add")){
+    if(!requireAdmin()){ renderTeams(); return; }
+    const ti=+e.target.value; const pid=e.target.dataset.id;
+    if(isNaN(ti)||!state.teams[ti]) return;
+    state.reserves=state.reserves.filter(x=>x!==pid);
+    state.teams[ti].ids.push(pid);
+    save(); renderTeams(); renderMatch();
+    toast(getPlayer(pid).name+" entrou no "+state.teams[ti].name+".");
+  }
+});
+document.addEventListener("input", e=>{
+  if(e.target.classList.contains("team-name-input")){
+    if(!isAdmin) return;
+    const ti=+e.target.dataset.idx;
+    if(state.teams[ti]){ state.teams[ti].name=e.target.value.trim()||state.teams[ti].name; save(); }
+  }
+});
+
+/* ================= Backup ================= */
+$("btnExport").addEventListener("click", ()=>{
+  if(!requireAdmin()) return;
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="futebol-monte-cristo-backup-"+todayKey()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),500);
+  toast("Backup exportado.");
+});
+$("inputImport").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  if(!requireAdmin()){ e.target.value=""; return; }
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const s=JSON.parse(r.result);
+      if(!s||!Array.isArray(s.players)||!Array.isArray(s.matches)) throw new Error("inválido");
+      if(!confirm("Importar este backup? Os dados atuais serão substituídos.")) return;
+      state=Object.assign(seed(), s);
+      if(!state.settings) state.settings={duration:7,bestIsOne:true,sound:true,teamSize:5,numTeams:2,onlyPresent:true};
+      save(); timer.durationSec=state.settings.duration*60; resetTimer(); renderAll();
+      toast("Backup importado!");
+    }catch(err){ toast("Arquivo inválido. Selecione um backup exportado pelo app.",true); }
+  };
+  r.readAsText(f); e.target.value="";
+});
+$("btnResetAll").addEventListener("click", ()=>{
+  if(!requireAdmin()) return;
+  if(!confirm("Apagar TODOS os jogadores, jogos e gols deste aparelho?")) return;
+  if(!confirm("Tem certeza? Essa ação não tem volta. Exporte um backup antes se quiser guardar.")) return;
+  localStorage.removeItem(KEY);
+  state=seed(); state.players=[]; // começa do zero, com os exemplos disponíveis no botão? mantém vazio limpo
+  save(); stopTimerInt(); timer.running=false; timer.durationSec=state.settings.duration*60; resetTimer(); renderAll();
+  toast("Tudo apagado. Cadastre seus jogadores!");
+});
+
+/* ================= Início ================= */
+$("starLegend2").innerHTML=legendHTML();
+$("loginForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!tryLogin($("loginUser").value, $("loginPass").value)){
+    $("loginError").classList.add("show");
+    $("loginPass").value = "";
+    $("loginPass").focus();
+  }
+});
+$("btnCancelLogin").addEventListener("click", closeLogin);
+$("loginModal").addEventListener("click", e=>{ if(e.target===$("loginModal")) closeLogin(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeLogin(); closePlayerModal(); } });
+timer.durationSec = state.settings.duration*60;
+timer.remainingSec = timer.durationSec;
+applyAuthUI();
+renderAll();
+</script>
+</body>
+</html>
