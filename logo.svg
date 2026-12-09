@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 760" role="img" aria-label="Adventistas Monte Cristo">
+  <title>Adventistas Monte Cristo</title>
+  <defs>
+    <linearGradient id="lm-silver" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="490">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#e6e6e6"/>
+      <stop offset="1" stop-color="#7d7d7d" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="lm-arc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".25"/>
+      <stop offset=".5" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <circle cx="380" cy="380" r="380" fill="#050505"/>
+  <g fill="none" stroke="url(#lm-silver)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- prédio -->
+    <path d="M152 482V148H505V482" stroke-width="5.5"/>
+    <!-- janelas 1ª fileira -->
+    <g stroke-width="4">
+      <path d="M168 285V212A32 32 0 0 1 232 212V285Z"/><path d="M176 278V214A24 24 0 0 1 224 214V278"/>
+      <path d="M187 278V222M200 278V218M213 278V222"/>
+      <path d="M251 285V212A32 32 0 0 1 315 212V285Z"/><path d="M259 278V214A24 24 0 0 1 307 214V278"/>
+      <path d="M270 278V222M283 278V218M296 278V222"/>
+      <path d="M334 285V212A32 32 0 0 1 398 212V285Z"/><path d="M342 278V214A24 24 0 0 1 390 214V278"/>
+      <path d="M353 278V222M366 278V218M379 278V222"/>
+      <path d="M417 285V212A32 32 0 0 1 481 212V285Z"/><path d="M425 278V214A24 24 0 0 1 473 214V278"/>
+      <path d="M436 278V222M449 278V218M462 278V222"/>
+    </g>
+    <!-- janelas 2ª fileira -->
+    <g stroke-width="4">
+      <path d="M168 442V382A32 32 0 0 1 232 382V442Z"/><path d="M176 435V384A24 24 0 0 1 224 384V435"/>
+      <path d="M187 435V392M200 435V388M213 435V392"/>
+      <path d="M251 442V382A32 32 0 0 1 315 382V442Z"/><path d="M259 435V384A24 24 0 0 1 307 384V435"/>
+      <path d="M270 435V392M283 435V388M296 435V392"/>
+      <path d="M334 442V382A32 32 0 0 1 398 382V442Z"/><path d="M342 435V384A24 24 0 0 1 390 384V435"/>
+      <path d="M353 435V392M366 435V388M379 435V392"/>
+      <path d="M417 442V382A32 32 0 0 1 481 382V442Z"/><path d="M425 435V384A24 24 0 0 1 473 384V435"/>
+      <path d="M436 435V392M449 435V388M462 435V392"/>
+    </g>
+    <!-- torre / emblema 7A -->
+    <path d="M519 330V168H621V476" stroke-width="4.5"/>
+    <path d="M525 182H604L553 322H534L583 199H525Z" stroke-width="4.2"/>
+    <path d="M519 365H598V476" stroke-width="4.5"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="604" cy="214" r="6.5"/>
+    <path d="M578 292L596 264L614 292Z"/>
+    <rect x="517" y="331" width="156" height="6.5" rx="3"/>
+  </g>
+  <!-- arcos -->
+  <path d="M94 526Q380 468 666 524Q380 484 94 526Z" fill="url(#lm-arc)"/>
+  <path d="M112 540Q380 492 648 540Q380 502 112 540Z" fill="url(#lm-arc)" opacity=".85"/>
+  <!-- textos -->
+  <text x="378" y="572" text-anchor="middle" fill="#bdbdbd" font-family="Montserrat,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="26" font-weight="500" textLength="272" lengthAdjust="spacing">ADVENTISTAS</text>
+  <text x="377" y="628" text-anchor="middle" fill="#ffffff" font-family="Montserrat,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="52" font-weight="700" textLength="440" lengthAdjust="spacing">MONTE CRISTO</text>
+</svg>

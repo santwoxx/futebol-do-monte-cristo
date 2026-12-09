@@ -1,14 +1,33 @@
 {
-  "name": "Futebol do Monte Cristo",
+  "id": "./",
+  "name": "Futebol Monte Cristo · Adventistas Monte Cristo",
   "short_name": "Monte Cristo",
-  "description": "Organize o baba: cadastre jogadores, sorteie times equilibrados por estrelas, use o cronômetro de 7 minutos e acompanhe a artilharia.",
+  "description": "O baba da Igreja Adventista do Monte Cristo: cadastre jogadores, sorteie times equilibrados, use o cronômetro e acompanhe a artilharia.",
   "lang": "pt-BR",
-  "start_url": ".",
-  "scope": ".",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#071f16",
-  "theme_color": "#0b3d27",
+  "background_color": "#020805",
+  "theme_color": "#05200f",
+  "categories": ["sports", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Jogo e cronômetro", "short_name": "Jogo", "description": "Abrir a partida, o cronômetro e o placar", "url": "./#partida", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Sortear times", "short_name": "Times", "description": "Sortear os times de quem veio hoje", "url": "./#times", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Artilharia", "short_name": "Artilharia", "description": "Ver quem mais fez gols", "url": "./#artilharia", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "screenshots/inicio.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Início com o jogo ao vivo, presentes e artilheiro do dia" },
+    { "src": "screenshots/times.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Times sorteados e equilibrados" },
+    { "src": "screenshots/jogo.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Cronômetro com apito e placar da partida" },
+    { "src": "screenshots/artilharia.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Artilharia com pódio e histórico de jogos" },
+    { "src": "screenshots/computador.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "Futebol Monte Cristo no computador" }
   ]
 }
